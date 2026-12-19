@@ -118,7 +118,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
         <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-black/10 bg-[#ECE8E1] min-h-[300px]">
           <img
-            src="/src/assets/images/wanaw_showroom_backdrop_1797578861651.jpg"
+            src="./src/assets/images/wanaw_showroom_backdrop_1797578861651.jpg"
             alt={t(
               'Wanaw Sport stadium gallery and sportswear showcase',
               'የዋናው ስፖርት የስታዲየም ማሳያ እና የአልባሳት ማዕከል',

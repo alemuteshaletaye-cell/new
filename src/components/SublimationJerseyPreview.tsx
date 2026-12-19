@@ -53,7 +53,7 @@ export function isLightHex(hex: string): boolean {
   return luminance > 0.65;
 }
 
-const WANAW_LOGO_URL = '/assets/aistudio/logo_2a8966dd.png';
+const WANAW_LOGO_URL = './assets/aistudio/logo_2a8966dd.png';
 
 /**
  * Photorealistic blank studio frames of the exact same Ethiopian footballer
@@ -61,26 +61,26 @@ const WANAW_LOGO_URL = '/assets/aistudio/logo_2a8966dd.png';
  */
 const CUSTOM_FRAMES = {
   short: {
-    vneckFront: '/src/assets/images/wanaw_custom_vneck_short_1797688290617.jpg',
-    oneckFront: '/src/assets/images/wanaw_custom_oneck_short_1797688289634.jpg',
+    vneckFront: './src/assets/images/wanaw_custom_vneck_short_1797688290617.jpg',
+    oneckFront: './src/assets/images/wanaw_custom_oneck_short_1797688289634.jpg',
     quarterFrontLeft:
-      '/src/assets/images/wanaw_custom_quarter_front_short_clean_1797688545973.jpg',
+      './src/assets/images/wanaw_custom_quarter_front_short_clean_1797688545973.jpg',
     sideRight:
-      '/src/assets/images/wanaw_custom_side_right_short_clean_1797688455537.jpg',
+      './src/assets/images/wanaw_custom_side_right_short_clean_1797688455537.jpg',
     quarterBackRight:
-      '/src/assets/images/wanaw_custom_quarter_back_short_clean_1797688456209.jpg',
-    back: '/src/assets/images/wanaw_custom_back_short_1797688387299.jpg',
+      './src/assets/images/wanaw_custom_quarter_back_short_clean_1797688456209.jpg',
+    back: './src/assets/images/wanaw_custom_back_short_1797688387299.jpg',
   },
   long: {
-    vneckFront: '/src/assets/images/wanaw_custom_vneck_long_1797688290043.jpg',
-    oneckFront: '/src/assets/images/wanaw_custom_oneck_long_1797688289482.jpg',
+    vneckFront: './src/assets/images/wanaw_custom_vneck_long_1797688290043.jpg',
+    oneckFront: './src/assets/images/wanaw_custom_oneck_long_1797688289482.jpg',
     quarterFrontLeft:
-      '/src/assets/images/wanaw_custom_quarter_front_long_1797688453992.jpg',
+      './src/assets/images/wanaw_custom_quarter_front_long_1797688453992.jpg',
     sideRight:
-      '/src/assets/images/wanaw_custom_side_right_long_1797688453686.jpg',
+      './src/assets/images/wanaw_custom_side_right_long_1797688453686.jpg',
     quarterBackRight:
-      '/src/assets/images/wanaw_custom_quarter_back_long_1797688454360.jpg',
-    back: '/src/assets/images/wanaw_custom_back_long_1797688387492.jpg',
+      './src/assets/images/wanaw_custom_quarter_back_long_1797688454360.jpg',
+    back: './src/assets/images/wanaw_custom_back_long_1797688387492.jpg',
   },
 } as const;
 

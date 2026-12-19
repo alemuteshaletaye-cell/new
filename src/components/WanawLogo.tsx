@@ -20,7 +20,7 @@ export function WanawLogo({
         className={`inline-flex items-center justify-center rounded-lg bg-[#0A0B0D] p-1.5 overflow-hidden shrink-0 ${className}`}
       >
         <img
-          src="/assets/aistudio/logo_2a8966dd.png"
+          src="./assets/aistudio/logo_2a8966dd.png"
           alt={alt}
           className="h-full w-auto object-contain select-none"
           draggable={false}
@@ -31,7 +31,7 @@ export function WanawLogo({
 
   return (
     <img
-      src="/assets/aistudio/logo_2a8966dd.png"
+      src="./assets/aistudio/logo_2a8966dd.png"
       alt={alt}
       draggable={false}
       className={`object-contain select-none ${className}`}

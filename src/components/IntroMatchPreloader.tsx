@@ -23,7 +23,7 @@ const MATCH_CHAPTERS = [
 ] as const;
 
 const TOTAL_VIDEO_SEC = 20.032;
-const INTRO_VIDEO_SRC = '/assets/aistudio/gemini_generated_video_3f7c7225_08539890.mp4';
+const INTRO_VIDEO_SRC = './assets/aistudio/gemini_generated_video_3f7c7225_08539890.mp4';
 
 export function IntroMatchPreloader({
   onComplete,
@@ -67,7 +67,7 @@ export function IntroMatchPreloader({
     let disposed = false;
 
     const studioUrls = [
-      '/assets/aistudio/logo_2a8966dd.png',
+      './assets/aistudio/logo_2a8966dd.png',
       SHOWROOM_BACKDROP,
       SPORTKIT_BLUEPRINT_IMAGE,
       CUSTOM_CLUB_KIT_IMAGE,

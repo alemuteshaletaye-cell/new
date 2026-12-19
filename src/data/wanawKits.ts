@@ -54,16 +54,16 @@ export interface WanawKitItem {
 }
 
 export const SHOWROOM_BACKDROP =
-  '/src/assets/images/wanaw_showroom_backdrop_1797578861651.jpg';
+  './src/assets/images/wanaw_showroom_backdrop_1797578861651.jpg';
 
 export const WANAW_WEEKLY_DESIGN_VIDEO =
-  '/assets/aistudio/oABpPjIwq0AihicjI1KsxkfEpWB6AACELQA14j_a60bf22d.mp4';
+  './assets/aistudio/oABpPjIwq0AihicjI1KsxkfEpWB6AACELQA14j_a60bf22d.mp4';
 
 export const SPORTKIT_BLUEPRINT_IMAGE =
-  '/assets/aistudio/photo_4_2026-12-19_12-30-08_06f86623.jpg';
+  './assets/aistudio/photo_4_2026-12-19_12-30-08_06f86623.jpg';
 
 export const CUSTOM_CLUB_KIT_IMAGE =
-  '/assets/aistudio/photo_6_2026-12-19_12-30-08_6626a3b6.jpg';
+  './assets/aistudio/photo_6_2026-12-19_12-30-08_6626a3b6.jpg';
 
 /** Official Wanaw Sportswear hotline & order numbers shown on studio assets */
 export const WANAW_HOTLINE = {
@@ -91,9 +91,9 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'V-Neck · Jersey + Matching Shorts',
     fitRangeAm: 'V-አንገት · ማልያ ከቁምጣ ጋር',
     sku: 'WNW-PR-101',
-    image: '/assets/aistudio/photo_1_2026-12-19_12-30-08_738dbe67.jpg',
-    modelImage: '/src/assets/images/wanaw_model_sky_horizon_1797684653780.jpg',
-    modelBackImage: '/src/assets/images/wanaw_model_back_sky_horizon_1797685904194.jpg',
+    image: './assets/aistudio/photo_1_2026-12-19_12-30-08_738dbe67.jpg',
+    modelImage: './src/assets/images/wanaw_model_sky_horizon_1797684653780.jpg',
+    modelBackImage: './src/assets/images/wanaw_model_back_sky_horizon_1797685904194.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '42%' },
     colors: [
@@ -116,9 +116,9 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'O-Neck · Full Sublimation + White Shorts',
     fitRangeAm: 'O-አንገት · ሙሉ ሰብሊሜሽን ከነጭ ቁምጣ ጋር',
     sku: 'WNW-CL-202',
-    image: '/assets/aistudio/photo_2_2026-12-19_12-30-08_67302ea2.jpg',
-    modelImage: '/src/assets/images/wanaw_model_gold_bolt_1797684655742.jpg',
-    modelBackImage: '/src/assets/images/wanaw_model_back_gold_bolt_1797685901994.jpg',
+    image: './assets/aistudio/photo_2_2026-12-19_12-30-08_67302ea2.jpg',
+    modelImage: './src/assets/images/wanaw_model_gold_bolt_1797684655742.jpg',
+    modelBackImage: './src/assets/images/wanaw_model_back_gold_bolt_1797685901994.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '42%' },
     colors: [
@@ -141,9 +141,9 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'V-Neck · Ombre Shorts Included',
     fitRangeAm: 'V-አንገት · ማልያ ከቁምጣ ጋር',
     sku: 'WNW-PR-103',
-    image: '/assets/aistudio/photo_3_2026-12-19_12-30-08_a8cba532.jpg',
-    modelImage: '/src/assets/images/wanaw_model_emerald_flank_1797684653579.jpg',
-    modelBackImage: '/src/assets/images/wanaw_model_back_emerald_flank_1797685933865.jpg',
+    image: './assets/aistudio/photo_3_2026-12-19_12-30-08_a8cba532.jpg',
+    modelImage: './src/assets/images/wanaw_model_emerald_flank_1797684653579.jpg',
+    modelBackImage: './src/assets/images/wanaw_model_back_emerald_flank_1797685933865.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '42%' },
     colors: [
@@ -166,9 +166,9 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'O-Neck · Full Kit + Green-Trim Shorts',
     fitRangeAm: 'O-አንገት · ማልያ ከአረንጓዴ ጠርዝ ቁምጣ ጋር',
     sku: 'WNW-CL-204',
-    image: '/assets/aistudio/photo_4_2026-12-19_12-30-08_06f86623.jpg',
-    modelImage: '/src/assets/images/wanaw_model_chevron_green_1797684721266.jpg',
-    modelBackImage: '/src/assets/images/wanaw_model_back_chevron_green_1797685930027.jpg',
+    image: './assets/aistudio/photo_4_2026-12-19_12-30-08_06f86623.jpg',
+    modelImage: './src/assets/images/wanaw_model_chevron_green_1797684721266.jpg',
+    modelBackImage: './src/assets/images/wanaw_model_back_chevron_green_1797685930027.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '42%' },
     colors: [
@@ -191,9 +191,9 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'O-Neck · Matching Gold-Stripe Shorts',
     fitRangeAm: 'O-አንገት · ወርቅማ ጠርዝ ቁምጣ ያካትታል',
     sku: 'WNW-CL-205',
-    image: '/assets/aistudio/photo_5_2026-12-19_12-30-08_6dafb42b.jpg',
-    modelImage: '/src/assets/images/wanaw_model_ivory_gold_1797684722790.jpg',
-    modelBackImage: '/src/assets/images/wanaw_model_back_ivory_gold_1797685929219.jpg',
+    image: './assets/aistudio/photo_5_2026-12-19_12-30-08_6dafb42b.jpg',
+    modelImage: './src/assets/images/wanaw_model_ivory_gold_1797684722790.jpg',
+    modelBackImage: './src/assets/images/wanaw_model_back_ivory_gold_1797685929219.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '42%' },
     colors: [
@@ -216,9 +216,9 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'O-Neck · Jersey + White Match Shorts',
     fitRangeAm: 'O-አንገት · ማልያ ከነጭ ቁምጣ ጋር',
     sku: 'WNW-HR-306',
-    image: '/assets/aistudio/photo_6_2026-12-19_12-30-08_6626a3b6.jpg',
-    modelImage: '/src/assets/images/wanaw_model_shatter_sash_1797684722916.jpg',
-    modelBackImage: '/src/assets/images/wanaw_model_back_shatter_sash_1797685929503.jpg',
+    image: './assets/aistudio/photo_6_2026-12-19_12-30-08_6626a3b6.jpg',
+    modelImage: './src/assets/images/wanaw_model_shatter_sash_1797684722916.jpg',
+    modelBackImage: './src/assets/images/wanaw_model_back_shatter_sash_1797685929503.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '42%' },
     colors: [
@@ -242,8 +242,8 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'Full-Zip Jacket & Tapered Track Pant',
     fitRangeAm: 'ሙሉ ዚፕ ጃኬት እና ስፖርታዊ ሱሪ',
     sku: 'WNW-TR-03',
-    image: '/src/assets/images/wanaw_model_gerji_tracksuit_1797687099902.jpg',
-    modelImage: '/src/assets/images/wanaw_model_gerji_tracksuit_1797687099902.jpg',
+    image: './src/assets/images/wanaw_model_gerji_tracksuit_1797687099902.jpg',
+    modelImage: './src/assets/images/wanaw_model_gerji_tracksuit_1797687099902.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: '185% auto', posX: '50%', posY: '26%' },
     colors: [
@@ -266,8 +266,8 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'Football, Athletics & Gym Conditioning',
     fitRangeAm: 'ለእግር ኳስ፣ አትሌቲክስ እና ጂም',
     sku: 'WNW-TN-04',
-    image: '/src/assets/images/wanaw_model_sheger_training_1797687102251.jpg',
-    modelImage: '/src/assets/images/wanaw_model_sheger_training_1797687102251.jpg',
+    image: './src/assets/images/wanaw_model_sheger_training_1797687102251.jpg',
+    modelImage: './src/assets/images/wanaw_model_sheger_training_1797687102251.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: '190% auto', posX: '50%', posY: '27%' },
     colors: [
@@ -290,8 +290,8 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'Supporter & Club Travel Edition',
     fitRangeAm: 'ለደጋፊዎች እና ለክለብ ጉዞ',
     sku: 'WNW-FW-05',
-    image: '/src/assets/images/wanaw_model_heritage_polo_1797687099502.jpg',
-    modelImage: '/src/assets/images/wanaw_model_heritage_polo_1797687099502.jpg',
+    image: './src/assets/images/wanaw_model_heritage_polo_1797687099502.jpg',
+    modelImage: './src/assets/images/wanaw_model_heritage_polo_1797687099502.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: '185% auto', posX: '50%', posY: '27%' },
     colors: [
@@ -314,8 +314,8 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'V-Neck / O-Neck · Men, Women & Youth',
     fitRangeAm: 'V-አንገት / O-አንገት · ለወንዶች፣ ለሴቶች እና ለወጣቶች',
     sku: 'WNW-MK-01',
-    image: '/src/assets/images/wanaw_model_abyssinia_home_1797687101439.jpg',
-    modelImage: '/src/assets/images/wanaw_model_abyssinia_home_1797687101439.jpg',
+    image: './src/assets/images/wanaw_model_abyssinia_home_1797687101439.jpg',
+    modelImage: './src/assets/images/wanaw_model_abyssinia_home_1797687101439.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: '190% auto', posX: '50%', posY: '26%' },
     colors: [
@@ -338,8 +338,8 @@ export const WANAW_KITS: WanawKitItem[] = [
     fitRange: 'O-Neck · Short & Full Sleeve',
     fitRangeAm: 'O-አንገት · አጭር እና ሙሉ እጅጌ',
     sku: 'WNW-MK-02',
-    image: '/src/assets/images/wanaw_model_highland_away_1797687102429.jpg',
-    modelImage: '/src/assets/images/wanaw_model_highland_away_1797687102429.jpg',
+    image: './src/assets/images/wanaw_model_highland_away_1797687102429.jpg',
+    modelImage: './src/assets/images/wanaw_model_highland_away_1797687102429.jpg',
     modelStyle: { size: 'auto 112%', posX: '50%', posY: '12%' },
     garmentStyle: { size: '190% auto', posX: '50%', posY: '26%' },
     colors: [
@@ -371,7 +371,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-01',
-    image: '/assets/aistudio/photo_10_2026-12-19_12-27-56_7a670dd2.jpg',
+    image: './assets/aistudio/photo_10_2026-12-19_12-27-56_7a670dd2.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -394,7 +394,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-02',
-    image: '/assets/aistudio/photo_2_2026-12-19_12-27-56_a72619a1.jpg',
+    image: './assets/aistudio/photo_2_2026-12-19_12-27-56_a72619a1.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -417,7 +417,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-03',
-    image: '/assets/aistudio/photo_3_2026-12-19_12-27-56_f8efedac.jpg',
+    image: './assets/aistudio/photo_3_2026-12-19_12-27-56_f8efedac.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -440,7 +440,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-04',
-    image: '/assets/aistudio/photo_4_2026-12-19_12-27-56_61d27c9c.jpg',
+    image: './assets/aistudio/photo_4_2026-12-19_12-27-56_61d27c9c.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -463,7 +463,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-05',
-    image: '/assets/aistudio/photo_5_2026-12-19_12-27-56_9f3a2419.jpg',
+    image: './assets/aistudio/photo_5_2026-12-19_12-27-56_9f3a2419.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -486,7 +486,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-06',
-    image: '/assets/aistudio/photo_6_2026-12-19_12-27-56_63cdb861.jpg',
+    image: './assets/aistudio/photo_6_2026-12-19_12-27-56_63cdb861.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -509,7 +509,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-07',
-    image: '/assets/aistudio/photo_7_2026-12-19_12-27-56_d9634e0e.jpg',
+    image: './assets/aistudio/photo_7_2026-12-19_12-27-56_d9634e0e.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -532,7 +532,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-08',
-    image: '/assets/aistudio/photo_8_2026-12-19_12-27-56_83ed84d5.jpg',
+    image: './assets/aistudio/photo_8_2026-12-19_12-27-56_83ed84d5.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },
@@ -555,7 +555,7 @@ export const WANAW_POSTER_KITS: WanawKitItem[] = [
     fitRange: 'Full Kit 799 ETB · Jersey Only 410 ETB',
     fitRangeAm: 'በቁምጣ 799 ብር · ቲሸርት ብቻ 410 ብር',
     sku: 'WNW-VL-09',
-    image: '/assets/aistudio/photo_9_2026-12-19_12-27-56_5662c245.jpg',
+    image: './assets/aistudio/photo_9_2026-12-19_12-27-56_5662c245.jpg',
     isVerticalPoster: true,
     modelStyle: { size: 'cover', posX: '50%', posY: '35%' },
     garmentStyle: { size: 'cover', posX: '50%', posY: '35%' },

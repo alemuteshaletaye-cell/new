@@ -276,7 +276,7 @@ export function HomeSections({
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch">
               <div className="sm:col-span-8 relative rounded-2xl overflow-hidden border border-white/15 bg-black aspect-video sm:aspect-auto sm:min-h-[340px] shadow-2xl">
                 <video
-                  src="/assets/aistudio/gemini_generated_video_3f7c7225_08539890.mp4"
+                  src="./assets/aistudio/gemini_generated_video_3f7c7225_08539890.mp4"
                   autoPlay
                   muted
                   loop

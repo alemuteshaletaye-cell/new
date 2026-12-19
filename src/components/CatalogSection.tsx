@@ -212,7 +212,7 @@ export function CatalogSection({
                       src={kit.image}
                       alt={lang === 'am' ? kit.nameAm : kit.name}
                       className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03] ${
-                        kit.image.startsWith('/assets/aistudio/') ? 'object-center' : 'object-top'
+                        kit.image.includes('assets/aistudio/') ? 'object-center' : 'object-top'
                       }`}
                     />
                     <button
