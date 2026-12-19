@@ -1,0 +1,6 @@
+{
+  "name": "Wanaw Sport — Spatial Kit Studio",
+  "description": "Interactive spatial virtual try-on experience and custom kit configurator for Wanaw Sport (wanawsport.com), Ethiopia's premier sportswear and team kit manufacturer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

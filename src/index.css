@@ -1,0 +1,729 @@
+@import "tailwindcss";
+
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-display: "Barlow Condensed", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --MH: min(76vh, 60vw);
+  --CW: 220px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --MH: min(58vh, 118vw);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f5f2ec;
+  color: #111315;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Modern, airy Amharic typography — avoids heavy blocky Ethiopic bold weights */
+html[lang="am"] {
+  --font-display: "Noto Sans Ethiopic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Noto Sans Ethiopic", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html[lang="am"] body {
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: 0.005em;
+}
+
+html[lang="am"] .font-extrabold,
+html[lang="am"] .font-black,
+html[lang="am"] h1,
+html[lang="am"] h2 {
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.24 !important;
+}
+
+html[lang="am"] .font-bold,
+html[lang="am"] h3,
+html[lang="am"] h4,
+html[lang="am"] blockquote {
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+
+html[lang="am"] .font-semibold,
+html[lang="am"] button,
+html[lang="am"] label {
+  font-weight: 500 !important;
+}
+
+html[lang="am"] .tracking-tight,
+html[lang="am"] .tracking-tighter {
+  letter-spacing: 0 !important;
+}
+
+html[lang="am"] .card .name {
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+html[lang="am"] .tab-btn {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.hero-spatial {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  user-select: none;
+  background: #e9e4dc;
+}
+
+.spatial-app-cursor-none,
+.spatial-app-cursor-none button,
+.spatial-app-cursor-none a {
+  cursor: none;
+}
+
+/* Softly blurred architectural stadium showroom backdrop */
+.room {
+  position: absolute;
+  inset: -3%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(3px) saturate(1.04) brightness(0.98);
+  transform: scale(1.08);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    72% 62% at 50% 44%,
+    rgba(255, 252, 246, 0.14),
+    rgba(26, 24, 22, 0.22)
+  );
+}
+
+/* Lightweight Frosted Glass Surface (fast 60fps compositing) */
+.glass {
+  background: linear-gradient(
+    155deg,
+    rgba(252, 250, 246, 0.72),
+    rgba(218, 212, 204, 0.56) 48%,
+    rgba(235, 230, 222, 0.64)
+  );
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 14px 36px -22px rgba(32, 26, 20, 0.36);
+}
+
+/* Hero Top Tabs Bar */
+.tabs {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+}
+
+.tabs-pill {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  height: calc(100% - 10px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.6s var(--ease),
+    width 0.6s var(--ease);
+  pointer-events: none;
+}
+
+.tab-btn {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(22, 22, 26, 0.74);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.35s var(--ease);
+}
+
+.tab-btn:hover {
+  color: #111315;
+}
+
+.tab-btn.active {
+  color: #111315;
+}
+
+/* Left Tool Rail */
+.rail {
+  position: absolute;
+  left: max(18px, 1.8vw);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 999px;
+}
+
+.rail-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: rgba(24, 24, 28, 0.82);
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.rail-btn:hover {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.rail-btn.active {
+  background: rgba(255, 255, 255, 0.94);
+  color: #111315;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.24);
+}
+
+/* Stage & 3D Arc Cards */
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  touch-action: pan-y;
+}
+
+.arc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.card {
+  position: absolute;
+  width: var(--CW);
+  height: calc(var(--CW) * 1.42);
+  left: calc(var(--CW) * -0.5);
+  top: calc(var(--CW) * -0.71);
+  border-radius: 22px;
+  overflow: hidden;
+  /* Remove per-card backdrop-filter to prevent 11-layer GPU blur lag */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 253, 249, 0.88),
+    rgba(228, 222, 212, 0.78) 55%,
+    rgba(242, 238, 230, 0.84)
+  );
+  will-change: transform, opacity;
+  contain: layout style paint;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(16, 18, 22, 0.72) 0%,
+    rgba(16, 18, 22, 0.28) 32%,
+    transparent 52%
+  );
+  pointer-events: none;
+}
+
+.card .g {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  height: 64%;
+  border-radius: 14px;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.card .meta-kicker {
+  position: absolute;
+  z-index: 2;
+  left: 10%;
+  right: 10%;
+  bottom: 22.5%;
+  text-align: center;
+  font-size: calc(var(--CW) * 0.044);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card .name {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  right: 8%;
+  bottom: 14%;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: calc(var(--CW) * 0.095);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card .price {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  right: 8%;
+  bottom: 6%;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: calc(var(--CW) * 0.072);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.98);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.32);
+}
+
+.card .sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 60%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.card.sheen-run .sheen {
+  animation: cardSheen 1s var(--ease);
+}
+
+@keyframes cardSheen {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+/* Center Athlete Model + Scan Reveal */
+.model {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: var(--MH);
+  aspect-ratio: 620 / 1120;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.model-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  -webkit-mask-image:
+    radial-gradient(ellipse 68% 92% at 50% 48%, #000 58%, transparent 97%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 68% 92% at 50% 48%, #000 58%, transparent 97%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+  will-change: clip-path, transform;
+}
+
+.model-grid {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 4px,
+    rgba(255, 255, 255, 0.42) 4px 5px
+  );
+  mix-blend-mode: screen;
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+  will-change: clip-path, opacity;
+}
+
+.model-scan {
+  position: absolute;
+  left: -16%;
+  right: -16%;
+  top: 0;
+  height: 3px;
+  opacity: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 255, 255, 0.96) 16%,
+    #fff 50%,
+    rgba(255, 255, 255, 0.96) 84%,
+    transparent
+  );
+  box-shadow:
+    0 0 24px 6px rgba(255, 255, 255, 0.92),
+    0 0 72px 14px rgba(186, 224, 255, 0.65);
+  pointer-events: none;
+  will-change: top, transform, opacity;
+}
+
+.model-scan::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 3px;
+  height: calc(var(--MH) * 0.22);
+  background: linear-gradient(
+    to top,
+    rgba(235, 245, 255, 0.56),
+    rgba(255, 250, 235, 0.18) 55%,
+    transparent
+  );
+}
+
+/* Navigation Arrows */
+.arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #1a1b1f;
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.arrow-btn:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.arrow-btn:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.arrow-left {
+  left: calc(max(18px, 1.8vw) + 76px);
+}
+
+.arrow-right {
+  right: max(18px, 1.8vw);
+}
+
+/* Bottom Buy Card */
+.buy {
+  position: absolute;
+  left: 50%;
+  bottom: 3.8vh;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(760px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 24px;
+  background: linear-gradient(
+    155deg,
+    rgba(26, 28, 34, 0.58),
+    rgba(16, 18, 22, 0.46)
+  );
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+.buy-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.34);
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.buy-thumb-img {
+  position: absolute;
+  inset: 4px;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+}
+
+.ln {
+  height: 1.2em;
+  overflow: hidden;
+  position: relative;
+}
+
+.ln-inner {
+  display: block;
+}
+
+.size-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.size-chip:active {
+  transform: scale(0.9);
+}
+
+.size-chip.active {
+  background: #fff;
+  color: #111315;
+  text-shadow: none;
+}
+
+.color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  transition:
+    box-shadow 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.color-dot.active {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.96),
+    0 0 0 4px rgba(0, 0, 0, 0.18);
+  transform: scale(1.06);
+}
+
+/* Custom 58px Glass Cursor */
+.cur {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+  place-items: center;
+}
+
+@media (pointer: fine) {
+  .cur.enabled {
+    display: grid;
+  }
+}
+
+.cur-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.5s var(--ease),
+    background-color 0.5s var(--ease),
+    border-color 0.5s var(--ease);
+}
+
+.cur-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fff;
+  transition:
+    transform 0.4s var(--ease),
+    opacity 0.4s var(--ease);
+}
+
+.cur-label {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transform: scale(0.75);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.cur[data-mode="try"] .cur-ring {
+  transform: scale(1.5);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.cur[data-mode="try"] .cur-dot {
+  opacity: 0;
+}
+
+.cur[data-mode="try"] .cur-try {
+  opacity: 1;
+  transform: scale(1);
+  color: #111315;
+}
+
+.cur[data-mode="drag"] .cur-ring {
+  transform: scale(1.2);
+}
+
+.cur[data-mode="drag"] .cur-dot {
+  opacity: 0;
+}
+
+.cur[data-mode="drag"] .cur-drag {
+  opacity: 1;
+  transform: scale(1);
+  color: #fff;
+}
+
+.cur[data-mode="btn"] .cur-ring {
+  transform: scale(0.6);
+}
+
+.cur[data-down="1"] .cur-ring {
+  transform: scale(1.05);
+}
+
+/* Mobile Adjustments (<= 767px) */
+@media (max-width: 767px) {
+  .tabs {
+    top: 72px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+
+  .rail {
+    top: auto;
+    left: 10px;
+    bottom: calc(3.2vh + 152px);
+    transform: none;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .rail-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .arrow-btn {
+    display: none;
+  }
+
+  .buy {
+    bottom: 2.4vh;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+
+  .buy-thumb {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.sheen-run .sheen {
+    animation: none;
+  }
+}
