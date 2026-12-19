@@ -10,8 +10,10 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import {
   SPORTKIT_BLUEPRINT_IMAGE,
+  WANAW_WEEKLY_DESIGN_POSTER,
   WANAW_WEEKLY_DESIGN_VIDEO,
 } from '../data/wanawKits';
+import { AutoPlayVideo } from '../components/AutoPlayVideo';
 import type { PageRoute } from '../components/Navbar';
 import { WanawLogo } from '../components/WanawLogo';
 
@@ -270,12 +272,9 @@ export function SportKitsPage({ onNavigate, onTryOnKit }: SportKitsPageProps) {
           {/* Right Official Wanaw Weekly Designs Video Showcase */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <div className="relative rounded-2xl overflow-hidden border border-black/15 bg-[#111315] aspect-[9/16] max-h-[520px] w-full max-w-[310px] shadow-xl">
-              <video
+              <AutoPlayVideo
                 src={WANAW_WEEKLY_DESIGN_VIDEO}
-                autoPlay
-                muted
-                loop
-                playsInline
+                poster={WANAW_WEEKLY_DESIGN_POSTER}
                 controls
                 className="w-full h-full object-cover"
               />

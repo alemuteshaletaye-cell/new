@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Play, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   CUSTOM_CLUB_KIT_IMAGE,
   SHOWROOM_BACKDROP,
   SPORTKIT_BLUEPRINT_IMAGE,
+  WANAW_INTRO_POSTER,
+  WANAW_INTRO_VIDEO,
   WANAW_KITS,
   WANAW_POSTER_KITS,
 } from '../data/wanawKits';
@@ -23,7 +25,6 @@ const MATCH_CHAPTERS = [
 ] as const;
 
 const TOTAL_VIDEO_SEC = 20.032;
-const INTRO_VIDEO_SRC = './assets/aistudio/gemini_generated_video_3f7c7225_08539890.mp4';
 
 export function IntroMatchPreloader({
   onComplete,
@@ -34,6 +35,7 @@ export function IntroMatchPreloader({
   const [chapterProgress, setChapterProgress] = useState(0);
   const [overallPct, setOverallPct] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
+  const [needsTapToPlay, setNeedsTapToPlay] = useState(false);
   const [exiting, setExiting] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -83,17 +85,30 @@ export function IntroMatchPreloader({
     });
 
     const videoEl = videoRef.current;
-    if (videoEl) {
+    const tryPlay = () => {
+      if (!videoEl || disposed || finishedRef.current) return;
+      videoEl.defaultMuted = true;
       videoEl.muted = true;
       videoEl.playsInline = true;
+      videoEl.setAttribute('muted', '');
+      videoEl.setAttribute('playsinline', '');
+      videoEl.setAttribute('webkit-playsinline', '');
       const playPromise = videoEl.play();
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          window.setTimeout(() => {
-            if (!disposed) finishIntro();
-          }, 3500);
-        });
+        playPromise
+          .then(() => {
+            if (!disposed) setNeedsTapToPlay(false);
+          })
+          .catch(() => {
+            if (!disposed) setNeedsTapToPlay(true);
+          });
       }
+    };
+
+    if (videoEl) {
+      tryPlay();
+      videoEl.addEventListener('loadeddata', tryPlay);
+      videoEl.addEventListener('canplay', tryPlay);
     }
 
     let rafId = 0;
@@ -140,6 +155,10 @@ export function IntroMatchPreloader({
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      if (videoEl) {
+        videoEl.removeEventListener('loadeddata', tryPlay);
+        videoEl.removeEventListener('canplay', tryPlay);
+      }
     };
   }, [finishIntro, onComplete, reducedMotion]);
 
@@ -156,14 +175,39 @@ export function IntroMatchPreloader({
       <div className="absolute inset-0 overflow-hidden bg-[#07090B]">
         <video
           ref={videoRef}
-          src={INTRO_VIDEO_SRC}
+          poster={WANAW_INTRO_POSTER}
           autoPlay
           muted
           playsInline
           preload="auto"
           onEnded={finishIntro}
+          onPlay={() => setNeedsTapToPlay(false)}
+          onError={finishIntro}
           className="w-full h-full object-cover"
-        />
+        >
+          <source src={WANAW_INTRO_VIDEO} type="video/mp4" />
+        </video>
+
+        {needsTapToPlay && (
+          <button
+            type="button"
+            onClick={() => {
+              const v = videoRef.current;
+              if (!v) return;
+              v.muted = false;
+              setIsMuted(false);
+              v.play().then(() => setNeedsTapToPlay(false)).catch(() => {
+                v.muted = true;
+                setIsMuted(true);
+                v.play().then(() => setNeedsTapToPlay(false)).catch(() => {});
+              });
+            }}
+            className="absolute inset-0 m-auto z-30 w-16 h-16 rounded-full bg-white/90 hover:bg-white text-[#111315] shadow-2xl flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
+            aria-label={t('Play intro video', 'የመግቢያ ቪዲዮውን አጫውት')}
+          >
+            <Play className="w-7 h-7 fill-current ml-0.5" />
+          </button>
+        )}
 
         <div
           className="absolute inset-0 pointer-events-none"

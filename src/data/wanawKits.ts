@@ -56,8 +56,11 @@ export interface WanawKitItem {
 export const SHOWROOM_BACKDROP =
   './src/assets/images/wanaw_showroom_backdrop_1797578861651.jpg';
 
-export const WANAW_WEEKLY_DESIGN_VIDEO =
-  './assets/aistudio/oABpPjIwq0AihicjI1KsxkfEpWB6AACELQA14j_a60bf22d.mp4';
+export const WANAW_INTRO_VIDEO = './assets/videos/wanaw-intro.mp4';
+export const WANAW_INTRO_POSTER = './assets/videos/wanaw-intro-poster.jpg';
+
+export const WANAW_WEEKLY_DESIGN_VIDEO = './assets/videos/wanaw-weekly.mp4';
+export const WANAW_WEEKLY_DESIGN_POSTER = './assets/videos/wanaw-weekly-poster.jpg';
 
 export const SPORTKIT_BLUEPRINT_IMAGE =
   './assets/aistudio/photo_4_2026-12-19_12-30-08_06f86623.jpg';

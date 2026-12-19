@@ -7,10 +7,12 @@ import {
   WANAW_HOTLINE,
   WANAW_KITS,
   WANAW_POSTER_KITS,
+  WANAW_WEEKLY_DESIGN_POSTER,
   WANAW_WEEKLY_DESIGN_VIDEO,
   type KitSize,
   type WanawKitItem,
 } from '../data/wanawKits';
+import { AutoPlayVideo } from './AutoPlayVideo';
 
 interface CatalogSectionProps {
   currency: 'USD' | 'ETB';
@@ -338,13 +340,10 @@ export function CatalogSection({
       {/* Part 2: Weekly 7 Best Designs Feature Reel + Custom Club CTA */}
       <div className="rounded-3xl bg-[#111315] text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-black/15">
         <div className="lg:col-span-5 relative rounded-2xl overflow-hidden bg-black aspect-[9/16] max-h-[480px] mx-auto w-full max-w-[290px] border border-white/15">
-          <video
+          <AutoPlayVideo
             src={WANAW_WEEKLY_DESIGN_VIDEO}
+            poster={WANAW_WEEKLY_DESIGN_POSTER}
             controls
-            autoPlay
-            muted
-            loop
-            playsInline
             className="w-full h-full object-cover"
           />
         </div>
