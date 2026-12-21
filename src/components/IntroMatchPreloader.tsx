@@ -2,13 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Play, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  CUSTOM_CLUB_KIT_IMAGE,
   SHOWROOM_BACKDROP,
-  SPORTKIT_BLUEPRINT_IMAGE,
   WANAW_INTRO_POSTER,
   WANAW_INTRO_VIDEO,
   WANAW_KITS,
-  WANAW_POSTER_KITS,
 } from '../data/wanawKits';
 import { WanawLogo } from './WanawLogo';
 
@@ -68,21 +65,22 @@ export function IntroMatchPreloader({
 
     let disposed = false;
 
-    const studioUrls = [
-      './assets/aistudio/logo_2a8966dd.png',
-      SHOWROOM_BACKDROP,
-      SPORTKIT_BLUEPRINT_IMAGE,
-      CUSTOM_CLUB_KIT_IMAGE,
-      ...WANAW_KITS.map((k) => k.image),
-      ...WANAW_KITS.map((k) => k.modelImage).filter((u): u is string => Boolean(u)),
-      ...WANAW_KITS.map((k) => k.modelBackImage).filter((u): u is string => Boolean(u)),
-      ...WANAW_POSTER_KITS.map((k) => k.image),
-    ];
-
-    studioUrls.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+    let preloadStarted = false;
+    let preloadTimer = 0;
+    const warmHeroAssets = () => {
+      if (disposed || preloadStarted) return;
+      preloadStarted = true;
+      const essentialUrls = [
+        './assets/aistudio/logo_2a8966dd.png',
+        SHOWROOM_BACKDROP,
+        ...WANAW_KITS.slice(0, 3).map((k) => k.modelImage).filter((u): u is string => Boolean(u)),
+      ];
+      essentialUrls.forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    };
 
     const videoEl = videoRef.current;
     const tryPlay = () => {
@@ -109,7 +107,9 @@ export function IntroMatchPreloader({
       tryPlay();
       videoEl.addEventListener('loadeddata', tryPlay);
       videoEl.addEventListener('canplay', tryPlay);
+      videoEl.addEventListener('playing', warmHeroAssets, { once: true });
     }
+    preloadTimer = window.setTimeout(warmHeroAssets, 1600);
 
     let rafId = 0;
     const syncFrame = () => {
@@ -155,9 +155,11 @@ export function IntroMatchPreloader({
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      window.clearTimeout(preloadTimer);
       if (videoEl) {
         videoEl.removeEventListener('loadeddata', tryPlay);
         videoEl.removeEventListener('canplay', tryPlay);
+        videoEl.removeEventListener('playing', warmHeroAssets);
       }
     };
   }, [finishIntro, onComplete, reducedMotion]);

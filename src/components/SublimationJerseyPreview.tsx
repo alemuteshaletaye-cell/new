@@ -339,25 +339,28 @@ export function SublimationJerseyPreview({
     };
   }, [customSponsorUrl]);
 
-  // Preload ALL 360° custom studio base images for the active sleeve cut immediately,
-  // then prefetch the other sleeve cut in background for zero-delay switching
+  // Load active front frame first, then stagger-prefetch only the remaining frames
+  // of the active sleeve cut so initial Team Orders load stays instant
   useEffect(() => {
     let cancelled = false;
-    const priorityUrls = [
-      CUSTOM_FRAMES.short.vneckFront,
-      CUSTOM_FRAMES.short.oneckFront,
-      CUSTOM_FRAMES.short.quarterFrontLeft,
-      CUSTOM_FRAMES.short.sideRight,
-      CUSTOM_FRAMES.short.quarterBackRight,
-      CUSTOM_FRAMES.short.back,
-      CUSTOM_FRAMES.long.vneckFront,
-      CUSTOM_FRAMES.long.oneckFront,
-      CUSTOM_FRAMES.long.quarterFrontLeft,
-      CUSTOM_FRAMES.long.sideRight,
-      CUSTOM_FRAMES.long.quarterBackRight,
-      CUSTOM_FRAMES.long.back,
+    const timers: number[] = [];
+    const cutKey = sleeveType === 'Full Sleeve' ? 'long' : 'short';
+    const cutFrames = CUSTOM_FRAMES[cutKey];
+    const primaryFront =
+      collarType === 'O-Neck' ? cutFrames.oneckFront : cutFrames.vneckFront;
+    const secondaryFront =
+      collarType === 'O-Neck' ? cutFrames.vneckFront : cutFrames.oneckFront;
+    const allForCut = [
+      primaryFront,
+      cutFrames.quarterFrontLeft,
+      cutFrames.sideRight,
+      cutFrames.quarterBackRight,
+      cutFrames.back,
+      secondaryFront,
     ];
-    priorityUrls.forEach((url) => {
+    const uniqueUrls = Array.from(new Set(allForCut));
+
+    const loadOne = (url: string) => {
       loadImageCached(url)
         .then((img) => {
           if (cancelled) return;
@@ -365,11 +368,23 @@ export function SublimationJerseyPreview({
           setLoadedVersion((v) => v + 1);
         })
         .catch(() => {});
+    };
+
+    if (uniqueUrls.length > 0) {
+      loadOne(uniqueUrls[0]);
+    }
+    uniqueUrls.slice(1).forEach((url, idx) => {
+      const timer = window.setTimeout(() => {
+        if (!cancelled) loadOne(url);
+      }, 180 * (idx + 1));
+      timers.push(timer);
     });
+
     return () => {
       cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
     };
-  }, []);
+  }, [sleeveType, collarType]);
 
   // Re-render photorealistic pixel-dyed canvas whenever angle or ANY custom control changes
   useEffect(() => {

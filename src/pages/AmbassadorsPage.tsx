@@ -71,7 +71,7 @@ const AMBASSADORS: AmbassadorProfile[] = [
       { en: '10+ Years Leadership', am: '10+ ዓመት አመራር' },
       { en: 'Youth Advocate', am: 'የወጣቶች ደጋፊ' },
     ],
-    imageUrl: './assets/ambassadors/shimeles.png',
+    imageUrl: './assets/ambassadors/shimeles.jpg',
     imageAlt: 'Shimelis Bekele wearing a navy and electric-blue Wanaw jersey',
     imagePosition: 'object-top',
     originTag: 'Addis Ababa · Walia Captain',
@@ -96,7 +96,7 @@ const AMBASSADORS: AmbassadorProfile[] = [
       { en: "Women's Advocate", am: 'የሴቶች ስፖርት ደጋፊ' },
       { en: 'Federation Trainer', am: 'የፌዴሬሽን አሰልጣኝ' },
     ],
-    imageUrl: './assets/ambassadors/selam.png',
+    imageUrl: './assets/ambassadors/selam.jpg',
     imageAlt: 'Coach Selam Zeray in a Wanaw striped training jersey',
     imagePosition: 'object-top',
     originTag: 'CAF Tactician · Monrovia & Addis',
@@ -122,7 +122,7 @@ const AMBASSADORS: AmbassadorProfile[] = [
       { en: 'Academy Founder', am: 'የአካዳሚ መሥራች' },
       { en: 'International Coach', am: 'ዓለም አቀፍ አሰልጣኝ' },
     ],
-    imageUrl: './assets/ambassadors/ashenafi.png',
+    imageUrl: './assets/ambassadors/ashenafi.jpg',
     imageAlt: 'Ashenafi Girma portrait in a cobalt-blue Wanaw top',
     imagePosition: 'object-top',
     originTag: 'Ethiopia · Toronto Academy',
@@ -308,6 +308,8 @@ export function AmbassadorsPage({
                       <img
                         src={amb.imageUrl}
                         alt={amb.imageAlt}
+                        loading="lazy"
+                        decoding="async"
                         className={`w-full h-full object-cover ${amb.imagePosition} transition-transform duration-200 hover:scale-[1.02]`}
                       />
                       <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
@@ -393,11 +395,13 @@ export function AmbassadorsPage({
           <div className="lg:col-span-5">
             <div className="aspect-square rounded-2xl overflow-hidden border border-black/15 shadow-md bg-[#111315]">
               <img
-                src="./assets/ambassadors/mission.png"
+                src="./assets/ambassadors/mission.jpg"
                 alt={t(
                   'Presentation of the framed green Ethiopia national Wanaw match jersey',
                   'የተቀረጸ አረንጓዴ የኢትዮጵያ ብሔራዊ ቡድን ዋናው ማልያ ርክክብ',
                 )}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-center"
               />
             </div>
@@ -527,11 +531,13 @@ export function AmbassadorsPage({
             <div className="lg:col-span-6">
               <div className="aspect-[3/2] rounded-2xl overflow-hidden border border-white/15 bg-[#1B1E24]">
                 <img
-                  src="./assets/ambassadors/movement.png"
+                  src="./assets/ambassadors/movement.jpg"
                   alt={t(
                     "Coach Selam Zeray with Liberia Women's National Team staff in Wanaw apparel",
                     'አሰልጣኝ ሰላም ዘራይ ከላይቤሪያ ሴቶች ብሔራዊ ቡድን አባላት ጋር በዋናው አልባሳት',
                   )}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-top"
                 />
               </div>

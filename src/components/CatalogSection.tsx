@@ -213,6 +213,8 @@ export function CatalogSection({
                     <img
                       src={kit.image}
                       alt={lang === 'am' ? kit.nameAm : kit.name}
+                      loading="lazy"
+                      decoding="async"
                       className={`w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03] ${
                         kit.image.includes('assets/aistudio/') ? 'object-center' : 'object-top'
                       }`}
@@ -430,6 +432,8 @@ export function CatalogSection({
                     <img
                       src={kit.image}
                       alt={lang === 'am' ? kit.nameAm : kit.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                     />
                   </div>
