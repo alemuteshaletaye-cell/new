@@ -376,7 +376,7 @@ export function SublimationJerseyPreview({
     uniqueUrls.slice(1).forEach((url, idx) => {
       const timer = window.setTimeout(() => {
         if (!cancelled) loadOne(url);
-      }, 180 * (idx + 1));
+      }, 60 * (idx + 1));
       timers.push(timer);
     });
 
@@ -726,7 +726,7 @@ export function SublimationJerseyPreview({
             'Drag horizontally to rotate the Ethiopian footballer 360 degrees in 3D',
             'ተጫዋቹን በ360 ዲግሪ ለማዞር ወደ ጎን ይጎትቱ',
           )}
-          className={`relative w-full max-w-[320px] xl:max-w-[355px] aspect-[3/4] max-h-[56vh] lg:max-h-[58vh] select-none touch-none flex items-center justify-center ${
+          className={`relative w-full max-w-[360px] xl:max-w-[400px] aspect-[3/4] max-h-[64vh] lg:max-h-[68vh] select-none touch-none flex items-center justify-center ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
           style={{ perspective: '1100px' }}
@@ -822,9 +822,12 @@ export function SublimationJerseyPreview({
           <div
             className="relative w-full h-full z-10 flex items-center justify-center overflow-hidden rounded-xl"
             style={{
-              transform: `rotateY(${subtleTurnYaw.toFixed(2)}deg) scaleX(${subtleScaleX.toFixed(4)})`,
+              transform:
+                Math.abs(subtleTurnYaw) < 0.08
+                  ? 'none'
+                  : `rotateY(${subtleTurnYaw.toFixed(2)}deg) scaleX(${subtleScaleX.toFixed(4)})`,
               transformOrigin: '50% 88%',
-              willChange: 'transform',
+              willChange: Math.abs(subtleTurnYaw) < 0.08 ? 'auto' : 'transform',
             }}
           >
             {applyCustomStyling ? (

@@ -48,6 +48,7 @@ const TINTED_LOGO_CACHE = new Map<string, HTMLCanvasElement>();
 
 const WORK_WIDTH = 540;
 const WORK_HEIGHT = 720;
+const OUTPUT_SCALE = 2; // 1080×1440 crisp Retina/HiDPI canvas output
 
 function getTintedLogoCanvas(
   img: HTMLImageElement,
@@ -307,9 +308,16 @@ function getComponentsInBand(
 
 /**
  * Crisp 1px anti-aliased edge feather on a clean binary mask (0..255).
- * Produces razor-sharp studio edges with zero blurry halo washout.
+ * When an optional `solidOverlay` mask is passed (e.g., goldMask under fabricMask),
+ * any boundary pixel touching that overlay stays solid 255 so ZERO white gap can
+ * ever appear between dyed fabric and gold piping/stripes/cuffs.
  */
-function featherMask(bin: Uint8Array, W: number, H: number): Uint8Array {
+function featherMask(
+  bin: Uint8Array,
+  W: number,
+  H: number,
+  solidNeighbor?: Uint8Array,
+): Uint8Array {
   const out = new Uint8Array(W * H);
   for (let y = 1; y < H - 1; y++) {
     const row = y * W;
@@ -317,10 +325,25 @@ function featherMask(bin: Uint8Array, W: number, H: number): Uint8Array {
       const idx = row + x;
       const c = bin[idx];
       const n4 = bin[idx - 1] + bin[idx + 1] + bin[idx - W] + bin[idx + W];
+      if (solidNeighbor && solidNeighbor[idx]) {
+        // Underlay dyed fabric solidly beneath anti-aliased gold piping edges
+        out[idx] = 255;
+        continue;
+      }
       if (c === 1) {
-        out[idx] = n4 === 4 ? 255 : n4 === 3 ? 236 : 196;
+        if (
+          solidNeighbor &&
+          (solidNeighbor[idx - 1] ||
+            solidNeighbor[idx + 1] ||
+            solidNeighbor[idx - W] ||
+            solidNeighbor[idx + W])
+        ) {
+          out[idx] = 255;
+        } else {
+          out[idx] = n4 === 4 ? 255 : n4 === 3 ? 238 : 204;
+        }
       } else {
-        out[idx] = n4 >= 3 ? 115 : n4 === 2 ? 28 : 0;
+        out[idx] = n4 >= 3 ? 132 : n4 === 2 ? 42 : 0;
       }
     }
   }
@@ -548,26 +571,28 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
   let cleanGold = despeckleBinary(rawGold, W, H, 3);
   cleanGold = removeSmallComponents(cleanGold, W, H, 16);
 
-  // Tight AA healing along genuine yellow-gold trim edges (no pale white halo)
-  const solidGold = new Uint8Array(cleanGold);
-  for (let y = yTop + 1; y < yBot; y++) {
-    const row = y * W;
-    for (let x = xPad + 1; x < xPadR - 1; x++) {
-      const idx = row + x;
-      if (cleanGold[idx] || isBg[idx]) continue;
-      if (!(solidGold[idx - 1] || solidGold[idx + 1] || solidGold[idx - W] || solidGold[idx + W])) {
-        continue;
-      }
-      const pi = idx * 4;
-      const r = pixels[pi];
-      const g = pixels[pi + 1];
-      const b = pixels[pi + 2];
-      const warmth = r - b;
-      const gbDiff = g - b;
-      if (warmth >= 28 && gbDiff >= 17 && r >= 120 && (r - g) / warmth <= 0.43) {
-        const [hue, sat, luma] = rgbToHslDeg(r, g, b);
-        if (hue >= 24 && hue <= 62 && sat >= 0.20 && luma >= 0.30 && luma <= 0.89) {
-          cleanGold[idx] = 1;
+  // 2-pass tight AA healing along genuine yellow-gold trim edges (eliminates pale white halo)
+  for (let pass = 0; pass < 2; pass++) {
+    const solidGold = new Uint8Array(cleanGold);
+    for (let y = yTop + 1; y < yBot; y++) {
+      const row = y * W;
+      for (let x = xPad + 1; x < xPadR - 1; x++) {
+        const idx = row + x;
+        if (cleanGold[idx]) continue;
+        if (!(solidGold[idx - 1] || solidGold[idx + 1] || solidGold[idx - W] || solidGold[idx + W])) {
+          continue;
+        }
+        const pi = idx * 4;
+        const r = pixels[pi];
+        const g = pixels[pi + 1];
+        const b = pixels[pi + 2];
+        const warmth = r - b;
+        const gbDiff = g - b;
+        if (warmth >= 20 && gbDiff >= 12 && r >= 112 && (r - g) / warmth <= 0.45) {
+          const [hue, sat, luma] = rgbToHslDeg(r, g, b);
+          if (hue >= 22 && hue <= 64 && sat >= 0.14 && luma >= 0.30 && luma <= 0.93) {
+            cleanGold[idx] = 1;
+          }
         }
       }
     }
@@ -676,8 +701,8 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     }
   }
 
-  // Zero-gap seam bridge: closes every 1px anti-aliased white crack between fabric & gold piping
-  for (let pass = 0; pass < 2; pass++) {
+  // Zero-gap seam bridge: closes every 1–2px anti-aliased white crack between fabric & gold piping
+  for (let pass = 0; pass < 3; pass++) {
     const prevFab = new Uint8Array(cleanFabric);
     const prevGold = new Uint8Array(cleanGold);
     for (let y = yTop + 1; y < yKitEnd; y++) {
@@ -692,7 +717,7 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
         if (!nearGold) continue;
         if (!nearFab && isBg[idx]) continue;
         const luma = srcLuma[idx];
-        if (luma < 0.48) continue;
+        if (luma < 0.42) continue;
         const pi = idx * 4;
         const r = pixels[pi];
         const g = pixels[pi + 1];
@@ -701,9 +726,86 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
         const gb = g - b;
         // Skip brown arm/hand skin touching gold sleeve cuffs
         if (w > 24 && (r - g) / w > 0.44) continue;
-        if (gb >= 14 && w >= 24) {
+        if (gb >= 12 && w >= 20) {
           cleanGold[idx] = 1;
-        } else if (nearFab && w <= 26 && luma >= 0.50) {
+        } else if (nearFab && w <= 34 && luma >= 0.44) {
+          cleanFabric[idx] = 1;
+        }
+      }
+    }
+  }
+
+  // Smooth shadowed outer edge of shorts/jersey hem so ZERO pale dots linger along the border
+  {
+    const prevFab = new Uint8Array(cleanFabric);
+    for (let y = yTop + 1; y < yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad + 1; x < xPadR - 1; x++) {
+        const idx = row + x;
+        if (prevFab[idx] || cleanGold[idx]) continue;
+        const nFab =
+          prevFab[idx - 1] + prevFab[idx + 1] + prevFab[idx - W] + prevFab[idx + W];
+        if (nFab < 1) continue;
+        const luma = srcLuma[idx];
+        const w = warmthAll[idx];
+        const sat = satAll[idx];
+        const distBg = distBgAll[idx];
+        if (luma < 0.42 || luma > 0.96 || sat > 0.20) continue;
+        const pi = idx * 4;
+        const r = pixels[pi];
+        const g = pixels[pi + 1];
+        if (w > 20 && (r - g) / w > 0.40) continue;
+        if (
+          nFab >= 2 &&
+          (distBg >= 12 || coolnessAll[idx] >= 4.5 || luma < 0.72) &&
+          w <= 22
+        ) {
+          cleanFabric[idx] = 1;
+        } else if (nFab >= 1 && distBg >= 24 && w <= 18 && luma >= 0.44 && luma <= 0.80) {
+          cleanFabric[idx] = 1;
+        }
+      }
+    }
+  }
+
+  // Close thin bright shaded-gold piping/seam slivers strictly enclosed on BOTH left & right
+  // (within 5px) by garment fabric/gold — mathematically impossible to hit arms, skin, or wall!
+  {
+    const fgSnap = new Uint8Array(total);
+    for (let y = yTop; y <= yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad; x < xPadR; x++) {
+        const idx = row + x;
+        if (cleanFabric[idx] || cleanGold[idx]) fgSnap[idx] = 1;
+      }
+    }
+    for (let y = yTop + 1; y < yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad + 5; x < xPadR - 5; x++) {
+        const idx = row + x;
+        if (fgSnap[idx]) continue;
+        const luma = srcLuma[idx];
+        if (luma < 0.56) continue;
+        // Must have garment pixels within 5px on BOTH left and right (narrow interior seam/piping)
+        let hasL = false;
+        let hasR = false;
+        for (let dx = 1; dx <= 5; dx++) {
+          if (fgSnap[idx - dx]) { hasL = true; break; }
+        }
+        if (!hasL) continue;
+        for (let dx = 1; dx <= 5; dx++) {
+          if (fgSnap[idx + dx]) { hasR = true; break; }
+        }
+        if (!hasR) continue;
+        const pi = idx * 4;
+        const r = pixels[pi];
+        const g = pixels[pi + 1];
+        const b = pixels[pi + 2];
+        const w = r - b;
+        const gb = g - b;
+        if (w >= 26 && gb >= 11 && luma >= 0.58) {
+          cleanGold[idx] = 1;
+        } else if (w <= 28 && satAll[idx] <= 0.22) {
           cleanFabric[idx] = 1;
         }
       }
@@ -1010,8 +1112,43 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     jXMax = Math.floor(W * 0.66);
   }
 
-  const fabricMask = featherMask(cleanFabric, W, H);
+  // Guarantee crisp gold edges while allowing fabricMask to solidly underlay AA gold borders
+  const fabricMask = featherMask(cleanFabric, W, H, cleanGold);
   const goldMask = featherMask(cleanGold, W, H);
+
+  // Measure actual torso width cleanly from the lower-chest waist band (0.35H..0.44H)
+  // so arms/sleeves NEVER widen the jersey pattern grid into flat wallpaper across the arms.
+  const isLongFrame = url.includes('_long_');
+  const isSideFrame = url.includes('side_right');
+  const tScanStart = Math.floor(H * 0.34);
+  const tScanEnd = Math.floor(H * 0.43);
+  let torsoMinX = W;
+  let torsoMaxX = 0;
+  for (let y = tScanStart; y <= tScanEnd; y++) {
+    const row = y * W;
+    const cx = Math.floor(W * 0.5);
+    if (!cleanFabric[row + cx]) continue;
+    let l = cx;
+    let r = cx;
+    while (l > xPad && (cleanFabric[row + l - 1] || cleanGold[row + l - 1])) l--;
+    while (r < xPadR - 1 && (cleanFabric[row + r + 1] || cleanGold[row + r + 1])) r++;
+    const span = r - l;
+    const maxSpan = isSideFrame ? W * 0.28 : isLongFrame ? W * 0.28 : W * 0.30;
+    if (span >= W * 0.12 && span <= maxSpan) {
+      if (l < torsoMinX) torsoMinX = l;
+      if (r > torsoMaxX) torsoMaxX = r;
+    }
+  }
+  if (torsoMaxX > torsoMinX + 40) {
+    jXMin = torsoMinX;
+    jXMax = torsoMaxX;
+  } else if (isLongFrame) {
+    jXMin = Math.floor(W * 0.38);
+    jXMax = Math.floor(W * 0.62);
+  }
+
+  // Smooth hem fade height for short vs long sleeve jerseys
+  const detectedYMax = isLongFrame ? 0.515 : 0.485;
 
   const entry: CachedBaseImage = {
     width: W,
@@ -1025,14 +1162,15 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     jerseyXMin: jXMin / W,
     jerseyXMax: jXMax / W,
     jerseyYMin: 0.19,
-    jerseyYMax: 0.468,
+    jerseyYMax: detectedYMax,
   };
   BASE_CACHE.set(url, entry);
   return entry;
 }
 
 /**
- * Sample clean procedural Ethiopian Tibeb, Chevron, or Pinstripe sublimation ink intensity (0..1).
+ * Sample refined, match-day sublimated Ethiopian Tibeb, Chevron, or Pinstripe ink intensity (0..1).
+ * Uses balanced contrast and smooth hem fade so fabric folds & studio lighting stay authentic.
  */
 function sampleSublimationPattern(
   pattern: SublimationPattern,
@@ -1042,35 +1180,40 @@ function sampleSublimationPattern(
 ): number {
   if (pattern === 'solid') return 0;
   const x = mirror ? 1 - u : u;
+  // Smooth fade at collar top & shirt bottom hem so pattern never cuts off in a hard line
+  const topFade = smoothstep(0.0, 0.08, v);
+  const hemFade = 1 - smoothstep(0.76, 1.0, v);
+  const edgeFade = topFade * hemFade;
 
   if (pattern === 'pinstripe') {
-    const freq = x * 17;
+    const freq = x * 13;
     const frac = freq - Math.floor(freq);
-    const line = smoothstep(0.41, 0.45, frac) * (1 - smoothstep(0.55, 0.59, frac));
-    return line * 0.86;
+    const line = smoothstep(0.43, 0.46, frac) * (1 - smoothstep(0.54, 0.57, frac));
+    return line * 0.54 * edgeFade;
   }
 
   if (pattern === 'chevron') {
     const cx = Math.abs(x - 0.5) * 1.45;
-    const band = (v * 5.0 - cx * 1.75 + 10) % 1;
-    const sharp = smoothstep(0.26, 0.32, band) * (1 - smoothstep(0.58, 0.64, band));
-    const fade = 1 - smoothstep(0.78, 1.0, v) * 0.25;
-    return sharp * fade * 0.86;
+    const band = (v * 4.4 - cx * 1.65 + 10) % 1;
+    const sharp = smoothstep(0.28, 0.33, band) * (1 - smoothstep(0.54, 0.59, band));
+    const fine = smoothstep(0.18, 0.20, band) * (1 - smoothstep(0.22, 0.24, band)) * 0.48;
+    return Math.max(sharp * 0.62, fine) * edgeFade;
   }
 
-  // 'tibeb' — Iconic Ethiopian woven diamond-loom sash & subtle overall weave
-  const tx = (x * 10) % 1;
-  const ty = (v * 8.5) % 1;
+  // 'tibeb' — Refined Ethiopian woven diamond-loom sash across chest + subtle tonal body weave
+  const tx = (x * 9) % 1;
+  const ty = (v * 7.8) % 1;
   const dx = Math.abs(tx - 0.5);
   const dy = Math.abs(ty - 0.5);
   const diamondDist = dx + dy;
   const outerDiamond =
-    smoothstep(0.25, 0.31, diamondDist) * (1 - smoothstep(0.42, 0.48, diamondDist));
-  const innerDot = 1 - smoothstep(0.08, 0.14, diamondDist);
-  const chestBand =
-    smoothstep(0.20, 0.23, v) * (1 - smoothstep(0.45, 0.48, v));
-  const weave = Math.max(outerDiamond * 0.85, innerDot * 0.68);
-  return clamp01(weave * (0.48 + 0.52 * chestBand));
+    smoothstep(0.26, 0.31, diamondDist) * (1 - smoothstep(0.40, 0.45, diamondDist));
+  const innerDot = 1 - smoothstep(0.07, 0.12, diamondDist);
+  const sashBand =
+    smoothstep(0.19, 0.26, v) * (1 - smoothstep(0.52, 0.62, v));
+  const weave = Math.max(outerDiamond * 0.92, innerDot * 0.64);
+  // Subtle tonal motif across full torso, accented crisply inside the chest sash
+  return clamp01(weave * (0.24 + 0.38 * sashBand) * edgeFade);
 }
 
 function isLightRgb(r: number, g: number, b: number): boolean {
@@ -1171,13 +1314,19 @@ function getOrCreateDyedBaseCanvas(
         let curLuma = primaryLuma;
 
         if (inJerseyPatternZone) {
-          const uPat = clamp01((x / W - patMinX) / patSpanX);
-          const patAlpha = sampleSublimationPattern(pattern, uPat, vPat, mirror);
-          if (patAlpha > 0.01) {
-            dR = dR + (tR - dR) * patAlpha;
-            dG = dG + (tG - dG) * patAlpha;
-            dB = dB + (tB - dB) * patAlpha;
-            curLuma = (0.299 * dR + 0.587 * dG + 0.114 * dB) / 255;
+          const nx = x / W;
+          // Restrict graphic sublimation pattern cleanly to torso panel with soft side feather
+          const uRaw = (nx - patMinX) / patSpanX;
+          if (uRaw >= -0.04 && uRaw <= 1.04) {
+            const sideFade = smoothstep(-0.04, 0.06, uRaw) * (1 - smoothstep(0.94, 1.04, uRaw));
+            const patAlpha =
+              sampleSublimationPattern(pattern, clamp01(uRaw), vPat, mirror) * sideFade;
+            if (patAlpha > 0.01) {
+              dR = dR + (tR - dR) * patAlpha;
+              dG = dG + (tG - dG) * patAlpha;
+              dB = dB + (tB - dB) * patAlpha;
+              curLuma = (0.299 * dR + 0.587 * dG + 0.114 * dB) / 255;
+            }
           }
         }
 
@@ -1187,21 +1336,21 @@ function getOrCreateDyedBaseCanvas(
 
         if (curLuma < 0.15) {
           // Jet-black obsidian: deep authentic black with subtle crisp studio ridge light
-          const lifted = 0.58 + Math.pow(fold, 1.38) * 0.50;
-          const sheen = Math.max(0, fold - 0.90) * 52;
+          const lifted = 0.56 + Math.pow(fold, 1.42) * 0.52;
+          const sheen = Math.max(0, fold - 0.88) * 58;
           shadeR = Math.min(255, dR * lifted + sheen);
           shadeG = Math.min(255, dG * lifted + sheen);
           shadeB = Math.min(255, dB * lifted + sheen);
         } else if (curLuma > 0.85) {
-          // Crisp luminous ivory / white kit
-          const f = Math.min(1.05, 0.16 + fold * 0.86);
+          // Crisp luminous ivory / white kit preserving realistic cloth folds
+          const f = Math.min(1.04, 0.12 + fold * 0.90);
           shadeR = Math.min(255, dR * f);
           shadeG = Math.min(255, dG * f);
           shadeB = Math.min(255, dB * f);
         } else {
-          // Rich saturated colors (Crimson, Emerald, Cobalt, Gold) — punchy & bright!
-          const val = Math.min(1.16, Math.pow(fold, 1.08));
-          const highlight = Math.max(0, fold - 0.95) * 18;
+          // Rich saturated match-day colors with authentic 3D crease contrast
+          const val = Math.min(1.16, Math.pow(fold, 1.18));
+          const highlight = Math.max(0, fold - 0.94) * 20;
           shadeR = Math.min(255, dR * val + highlight);
           shadeG = Math.min(255, dG * val + highlight);
           shadeB = Math.min(255, dB * val + highlight);
@@ -1219,35 +1368,45 @@ function getOrCreateDyedBaseCanvas(
         }
       }
 
-      // 2. Crisp vibrant collar / cuff / stripe trim dye
-      if (gByte > 0 && !isDefaultGold) {
-        const lum = srcLuma[sIdx];
-        let ribFold = lum * invGoldMed;
-        if (ribFold < 0.48) ribFold = 0.48;
-        if (ribFold > 1.24) ribFold = 1.24;
+      // 2. Continuous anti-aliased trim dye — blends smoothly from dyed fabric into crisp trim
+      //    so ZERO white halo can ever appear along thin curved side-piping, collars, cuffs, or stripes.
+      if (gByte > 0) {
+        const wRaw = r - b;
+        const gbRaw = g - b;
+        // Require genuinely warm gold chroma so pale blown-out AA pixels blend cleanly into jersey color
+        const trueGoldMix = clamp01((wRaw - 18) / 42) * clamp01((gbRaw - 10) / 28);
+        const trimAlpha = (gByte / 255) * (isDefaultGold ? trueGoldMix : Math.pow(trueGoldMix, 0.85));
 
-        let trR: number, trG: number, trB: number;
-        if (trimLuma < 0.15) {
-          const lifted = 0.56 + ribFold * 0.52;
-          const sheen = Math.max(0, ribFold - 0.94) * 56;
-          trR = Math.min(255, tR * lifted + sheen);
-          trG = Math.min(255, tG * lifted + sheen);
-          trB = Math.min(255, tB * lifted + sheen);
-        } else {
-          trR = Math.min(255, tR * Math.pow(ribFold, 0.95));
-          trG = Math.min(255, tG * Math.pow(ribFold, 0.95));
-          trB = Math.min(255, tB * Math.pow(ribFold, 0.95));
-        }
+        if (trimAlpha > 0.01) {
+          const lum = srcLuma[sIdx];
+          let ribFold = lum * invGoldMed;
+          if (ribFold < 0.48) ribFold = 0.48;
+          if (ribFold > 1.18) ribFold = 1.18;
 
-        if (gByte === 255) {
-          outR = trR;
-          outG = trG;
-          outB = trB;
-        } else {
-          const gm = gByte / 255;
-          outR = outR + (trR - outR) * gm;
-          outG = outG + (trG - outG) * gm;
-          outB = outB + (trB - outB) * gm;
+          let trR: number, trG: number, trB: number;
+          if (trimLuma < 0.15) {
+            const lifted = 0.54 + ribFold * 0.54;
+            const sheen = Math.max(0, ribFold - 0.92) * 58;
+            trR = Math.min(255, tR * lifted + sheen);
+            trG = Math.min(255, tG * lifted + sheen);
+            trB = Math.min(255, tB * lifted + sheen);
+          } else {
+            // Render rich, true-to-swatch gold (never blown-out white-yellow highlights)
+            const shade = isDefaultGold ? Math.min(1.06, Math.pow(ribFold, 1.0)) : Math.pow(ribFold, 0.96);
+            trR = Math.min(255, tR * shade);
+            trG = Math.min(255, tG * shade);
+            trB = Math.min(255, tB * shade);
+          }
+
+          if (trimAlpha >= 0.99) {
+            outR = trR;
+            outG = trG;
+            outB = trB;
+          } else {
+            outR = outR + (trR - outR) * trimAlpha;
+            outG = outG + (trG - outG) * trimAlpha;
+            outB = outB + (trB - outB) * trimAlpha;
+          }
         }
       }
 
@@ -1292,9 +1451,10 @@ export function renderRecoloredAthleteCanvas(
   base: CachedBaseImage,
   params: CustomKitRenderParams,
 ): void {
-  const { width: W, height: H } = base;
-  if (canvas.width !== W) canvas.width = W;
-  if (canvas.height !== H) canvas.height = H;
+  const outW = base.width * OUTPUT_SCALE;
+  const outH = base.height * OUTPUT_SCALE;
+  if (canvas.width !== outW) canvas.width = outW;
+  if (canvas.height !== outH) canvas.height = outH;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
@@ -1307,10 +1467,12 @@ export function renderRecoloredAthleteCanvas(
     params.pattern,
   );
 
-  ctx.drawImage(dyedBase, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(dyedBase, 0, 0, outW, outH);
 
   const [pR, pG, pB] = hexToRgb(params.primaryHex);
-  drawJerseyPrints(ctx, W, H, params, isLightRgb(pR, pG, pB));
+  drawJerseyPrints(ctx, outW, outH, params, isLightRgb(pR, pG, pB));
 }
 
 function drawJerseyPrints(
@@ -1445,10 +1607,10 @@ function drawJerseyPrints(
           ctx.shadowBlur = 4;
         }
         const fontPx = Math.max(
-          9,
-          Math.round((sponsorPlacement === 'right-sleeve' ? 10 : 18) * sponsorScale),
+          16,
+          Math.round((sponsorPlacement === 'right-sleeve' ? 20 : 36) * sponsorScale * (W / 1080)),
         );
-        ctx.font = `700 ${fontPx}px "Oswald", "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `700 ${fontPx}px "Barlow Condensed", "Plus Jakarta Sans", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(cleanSponsor, 0, 0);
@@ -1486,22 +1648,22 @@ function drawJerseyPrints(
     }
 
     ctx.fillStyle = backInk;
-    ctx.font = `700 ${Math.round(W * 0.044)}px "Oswald", "Plus Jakarta Sans", sans-serif`;
+    ctx.font = `700 ${Math.round(W * 0.044)}px "Barlow Condensed", "Plus Jakarta Sans", sans-serif`;
     ctx.fillText(safeName, 0, H * 0.27);
 
-    ctx.font = `800 ${Math.round(W * 0.168)}px "Oswald", "Plus Jakarta Sans", sans-serif`;
+    ctx.font = `800 ${Math.round(W * 0.168)}px "Barlow Condensed", "Plus Jakarta Sans", sans-serif`;
     ctx.fillText(safeNum, 0, H * 0.365);
 
     const cleanSponsor = sponsorText.trim().toUpperCase().slice(0, 16);
     if (isBack && (sponsorImage || cleanSponsor)) {
-      ctx.globalAlpha = 0.86;
+      ctx.globalAlpha = 0.88;
       if (sponsorImage) {
         if (isLightShirt) ctx.globalCompositeOperation = 'multiply';
         const w = W * 0.16 * sponsorScale;
         const h = Math.min(H * 0.04, w * (sponsorImage.naturalHeight / Math.max(1, sponsorImage.naturalWidth)));
         ctx.drawImage(sponsorImage, -w / 2, H * 0.452 - h / 2, w, h);
       } else if (cleanSponsor) {
-        ctx.font = `600 ${Math.round(W * 0.025)}px "Oswald", "Plus Jakarta Sans", sans-serif`;
+        ctx.font = `600 ${Math.round(W * 0.026)}px "Barlow Condensed", "Plus Jakarta Sans", sans-serif`;
         ctx.fillText(cleanSponsor, 0, H * 0.448);
       }
     }

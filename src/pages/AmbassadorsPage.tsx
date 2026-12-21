@@ -308,8 +308,7 @@ export function AmbassadorsPage({
                       <img
                         src={amb.imageUrl}
                         alt={amb.imageAlt}
-                        loading="lazy"
-                        decoding="async"
+                        loading="eager"
                         className={`w-full h-full object-cover ${amb.imagePosition} transition-transform duration-200 hover:scale-[1.02]`}
                       />
                       <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
@@ -400,8 +399,7 @@ export function AmbassadorsPage({
                   'Presentation of the framed green Ethiopia national Wanaw match jersey',
                   'የተቀረጸ አረንጓዴ የኢትዮጵያ ብሔራዊ ቡድን ዋናው ማልያ ርክክብ',
                 )}
-                loading="lazy"
-                decoding="async"
+                loading="eager"
                 className="w-full h-full object-cover object-center"
               />
             </div>
@@ -536,8 +534,7 @@ export function AmbassadorsPage({
                     "Coach Selam Zeray with Liberia Women's National Team staff in Wanaw apparel",
                     'አሰልጣኝ ሰላም ዘራይ ከላይቤሪያ ሴቶች ብሔራዊ ቡድን አባላት ጋር በዋናው አልባሳት',
                   )}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
                   className="w-full h-full object-cover object-top"
                 />
               </div>

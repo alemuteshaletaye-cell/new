@@ -6,6 +6,7 @@ import {
   WANAW_INTRO_POSTER,
   WANAW_INTRO_VIDEO,
   WANAW_KITS,
+  WANAW_POSTER_KITS,
 } from '../data/wanawKits';
 import { WanawLogo } from './WanawLogo';
 
@@ -67,17 +68,21 @@ export function IntroMatchPreloader({
 
     let preloadStarted = false;
     let preloadTimer = 0;
-    const warmHeroAssets = () => {
+    const warmStudioAssets = () => {
       if (disposed || preloadStarted) return;
       preloadStarted = true;
-      const essentialUrls = [
-        './assets/aistudio/logo_2a8966dd.png',
-        SHOWROOM_BACKDROP,
-        ...WANAW_KITS.slice(0, 3).map((k) => k.modelImage).filter((u): u is string => Boolean(u)),
-      ];
-      essentialUrls.forEach((src) => {
+      const priorityUrls = Array.from(
+        new Set([
+          './assets/aistudio/logo_2a8966dd.png',
+          SHOWROOM_BACKDROP,
+          ...WANAW_KITS.map((k) => k.modelImage).filter((u): u is string => Boolean(u)),
+          ...WANAW_KITS.map((k) => k.image),
+          ...WANAW_KITS.map((k) => k.modelBackImage).filter((u): u is string => Boolean(u)),
+          ...WANAW_POSTER_KITS.map((k) => k.image),
+        ]),
+      );
+      priorityUrls.forEach((src) => {
         const img = new Image();
-        img.decoding = 'async';
         img.src = src;
       });
     };
@@ -107,9 +112,9 @@ export function IntroMatchPreloader({
       tryPlay();
       videoEl.addEventListener('loadeddata', tryPlay);
       videoEl.addEventListener('canplay', tryPlay);
-      videoEl.addEventListener('playing', warmHeroAssets, { once: true });
+      videoEl.addEventListener('playing', warmStudioAssets, { once: true });
     }
-    preloadTimer = window.setTimeout(warmHeroAssets, 1600);
+    preloadTimer = window.setTimeout(warmStudioAssets, 1000);
 
     let rafId = 0;
     const syncFrame = () => {
@@ -159,7 +164,7 @@ export function IntroMatchPreloader({
       if (videoEl) {
         videoEl.removeEventListener('loadeddata', tryPlay);
         videoEl.removeEventListener('canplay', tryPlay);
-        videoEl.removeEventListener('playing', warmHeroAssets);
+        videoEl.removeEventListener('playing', warmStudioAssets);
       }
     };
   }, [finishIntro, onComplete, reducedMotion]);

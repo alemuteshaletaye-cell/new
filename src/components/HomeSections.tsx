@@ -488,8 +488,7 @@ export function HomeSections({
                       <img
                         src={item.image}
                         alt={lang === 'am' ? item.nameAm : item.name}
-                        loading="lazy"
-                        decoding="async"
+                        loading="eager"
                         className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                       />
                     </div>

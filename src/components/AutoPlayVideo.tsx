@@ -68,7 +68,7 @@ export function AutoPlayVideo({
       loop={loop}
       playsInline
       controls={controls}
-      preload="metadata"
+      preload="auto"
       className={className}
       {...rest}
     >
