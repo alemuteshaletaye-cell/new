@@ -165,163 +165,62 @@ export function TeamOrderSection({ currency }: TeamOrderSectionProps) {
       id="team-orders"
       className="py-16 sm:py-20 px-5 sm:px-8 bg-[#EDE9E0] border-y border-black/8"
     >
-      <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: About Wanaw Sport, Craftsmanship & Production Tiers */}
-        <div
-          id="craftsmanship"
-          className="lg:col-span-5 flex flex-col justify-between gap-7"
-        >
-          <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8F1D24]">
-              {t(
-                'ዋናው የስፖርት አልባሳት · Habte Garment & Printing PLC (Est. 2004)',
-                'ዋናው የስፖርት አልባሳት · ሀብቴ ጋርመንት እና ህትመት (ከ1996 ዓ.ም ጀምሮ)',
-              )}
-            </p>
-            <h2
-              className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#111315] leading-[1.02]"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {t(
-                'Built in Africa, Designed to Move the World',
-                'በአፍሪካ ጠቢባን የተሠራ፣ ለዓለም መድረክ የበቃ',
-              )}
-            </h2>
-            <p className="text-[15px] text-[#474A52] leading-relaxed">
-              {t(
-                'Founded by Habtesilasse Gebrekristos in Addis Ababa, Wanaw Sport combines local garment craftsmanship, job creation, and locally sourced materials with body-mapping, climate-smart moisture-wicking fabrics—supplying clubs, federations, and academies worldwide.',
-                'በሀብተስላሴ ገብረክርስቶስ በአዲስ አበባ የተመሠረተው ዋናው ስፖርት የአገር ውስጥ የልብስ ስፌት ጥበብን እና ጥሬ ዕቃዎችን ከዘመናዊ ላብ አድራቂ እና ሰውነትን ተስማሚ ጨርቆች ጋር በማጣመር በመላው ዓለም ለሚገኙ ክለቦች፣ ፌዴሬሽኖች እና አካዳሚዎች ያቀርባል።',
-              )}
-            </p>
+      <div className="max-w-[1280px] mx-auto space-y-12">
+        {/* Top Interactive Studio: Sticky 360° Model (Left) + All Customization Controls (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left Sticky Column: Live 360° Athlete Model always visible while editing */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20 self-start">
+            <SublimationJerseyPreview
+              viewSide={viewSide}
+              onChangeViewSide={setViewSide}
+              collarType={collarType}
+              sleeveType={sleeveType}
+              primaryHex={primaryHex}
+              trimHex={trimHex}
+              pattern={pattern}
+              badgeMode={badgeMode}
+              customBadgeUrl={customBadgeUrl}
+              badgePlacement={badgePlacement}
+              sponsorText={sponsorText}
+              customSponsorUrl={customSponsorUrl}
+              sponsorPlacement={sponsorPlacement}
+              sponsorScale={sponsorScale}
+              previewName={previewName}
+              previewNumber={previewNumber}
+              selectedTemplateIdx={selectedTemplateIdx}
+              onChangeTemplateIdx={setSelectedTemplateIdx}
+              applyCustomStyling={applyCustomStyling}
+              onToggleCustomStyling={setApplyCustomStyling}
+            />
           </div>
 
-          {/* Core Pillars */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4 py-5 border-y border-black/10">
-            <div>
-              <h3 className="text-sm font-semibold text-[#111315]">
-                {t('Full-Garment Digital Sublimation', 'ሙሉ የዲጂታል ሰብሊሜሽን ህትመት')}
-              </h3>
-              <p className="text-xs text-[#555860] mt-1 leading-relaxed">
-                {t(
-                  'Zero-peel dye-sublimated badges, custom sponsor artwork, and Tibeb patterns infused directly into 160gsm breathable yarn.',
-                  'በ160gsm አየር አስተላላፊ ክር ውስጥ የሚዋሃዱ የማይላጡ አርማዎች፣ የስፖንሰር ዲዛይኖች እና የጥበብ ቅርጾች።',
-                )}
-              </p>
+          {/* Right Scrollable Column: Studio Header + All Customization Options & Quote Form */}
+          <div className="lg:col-span-7 bg-[#FAF8F4] rounded-2xl border border-black/10 p-5 sm:p-7 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-black/8">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8F1D24] mb-1">
+                  {t(
+                    'ዋናው የስፖርት አልባሳት · Live Sublimation Studio',
+                    'ዋናው የስፖርት አልባሳት · የቀጥታ ዲዛይን ስቱዲዮ',
+                  )}
+                </p>
+                <h2
+                  className="text-2xl sm:text-[28px] font-bold text-[#111315] leading-tight"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {t(
+                    'Custom Team Kit & Sublimation Studio',
+                    'ብጁ የቡድን ማልያ እና የሰብሊሜሽን ስቱዲዮ',
+                  )}
+                </h2>
+                <p className="text-xs text-[#5F636B] mt-1">
+                  {t(
+                    'Adjust any option here and watch the locked 360° athlete update instantly beside you',
+                    'ማንኛውንም አማራጭ እዚህ ሲቀይሩ ጎንዎ ያለው ተጫዋች በቀጥታ ይዘምናል — ወደ ላይ መመለስ አያስፈልግም',
+                  )}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-[#111315]">
-                {t('In-House Cresting & Heat Transfer', 'በፋብሪካ ውስጥ የአርማ እና የሙቀት ህትመት')}
-              </h3>
-              <p className="text-xs text-[#555860] mt-1 leading-relaxed">
-                {t(
-                  'Upload vector/PNG club crests and sponsor wordmarks to preview chest, hem, and sleeve alignment before factory cutting.',
-                  'ከመመረቱ በፊት የክለብዎን አርማ እና የስፖንሰር ምስል በመጫን በደረት፣ በጠርዝ እና በእጅጌ ላይ ያለውን አቀማመጥ በቀጥታ ይመልከቱ።',
-                )}
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-[#111315]">
-                {t('Every Athlete Cut', 'ለሁሉም አትሌቶች የተመጠነ ቅርጽ')}
-              </h3>
-              <p className="text-xs text-[#555860] mt-1 leading-relaxed">
-                {t(
-                  'Tailored sizing for men, women & youth in V-neck or O-neck, short or full sleeve cuts.',
-                  'ለወንዶች፣ ለሴቶች እና ለወጣቶች በV-አንገት ወይም በO-አንገት፣ አጭር ወይም ሙሉ እጅጌ ይዘጋጃል።',
-                )}
-              </p>
-            </div>
-          </div>
-
-          {/* Specification Table */}
-          <div className="divide-y divide-black/10">
-            <div className="py-3 flex items-center justify-between text-sm">
-              <span className="text-[#555860]">
-                {t('Minimum Team Order', 'ዝቅተኛ የቡድን ትዕዛዝ')}
-              </span>
-              <span
-                className="font-semibold tabular-nums text-[#111315]"
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                {t('15 Kits', '15 ኪቶች')}
-              </span>
-            </div>
-            <div className="py-3 flex items-center justify-between text-sm">
-              <span className="text-[#555860]">
-                {t('Factory Lead Time', 'የማምረቻ ጊዜ')}
-              </span>
-              <span
-                className="font-semibold tabular-nums text-[#111315]"
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                {t('7–12 Business Days', '7–12 የሥራ ቀናት')}
-              </span>
-            </div>
-            <div className="py-3 flex items-center justify-between text-sm">
-              <span className="text-[#555860]">
-                {t('Supported Sports', 'የሚደገፉ ስፖርቶች')}
-              </span>
-              <span className="font-semibold text-[#111315]">
-                {t('Football, Basketball & Athletics', 'እግር ኳስ፣ ቅርጫት ኳስ እና አትሌቲክስ')}
-              </span>
-            </div>
-            <div className="py-3 flex items-center justify-between text-sm">
-              <span className="text-[#555860]">
-                {t('Volume Tiers', 'የብዛት ቅናሽ ደረጃዎች')}
-              </span>
-              <span
-                className="font-semibold tabular-nums text-[#111315]"
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                10% (15+) · 15% (30+) · 20% (100+)
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Live Photorealistic Sublimation Studio + Custom Team Order Form */}
-        <div className="lg:col-span-7 bg-[#FAF8F4] rounded-2xl border border-black/10 p-5 sm:p-7 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-black/8">
-            <div>
-              <h3
-                className="text-2xl sm:text-[26px] font-bold text-[#111315]"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                {t(
-                  'Custom Team Kit & Sublimation Studio',
-                  'ብጁ የቡድን ማልያ እና የሰብሊሜሽን ስቱዲዮ',
-                )}
-              </h3>
-              <p className="text-xs text-[#5F636B] mt-0.5">
-                {t(
-                  'Drag the athlete to spin 360° — every color, collar, sleeve, pattern, crest & sponsor updates live on real photos',
-                  'ተጫዋቹን በ360° ያዙሩ — እያንዳንዱ ቀለም፣ አንገት፣ እጅጌ፣ ዲዛይን፣ አርማ እና ስፖንሰር በእውነተኛ ፎቶ ላይ በቀጥታ ይቀየራል',
-                )}
-              </p>
-            </div>
-          </div>
-
-          <SublimationJerseyPreview
-            viewSide={viewSide}
-            onChangeViewSide={setViewSide}
-            collarType={collarType}
-            sleeveType={sleeveType}
-            primaryHex={primaryHex}
-            trimHex={trimHex}
-            pattern={pattern}
-            badgeMode={badgeMode}
-            customBadgeUrl={customBadgeUrl}
-            badgePlacement={badgePlacement}
-            sponsorText={sponsorText}
-            customSponsorUrl={customSponsorUrl}
-            sponsorPlacement={sponsorPlacement}
-            sponsorScale={sponsorScale}
-            previewName={previewName}
-            previewNumber={previewNumber}
-            selectedTemplateIdx={selectedTemplateIdx}
-            onChangeTemplateIdx={setSelectedTemplateIdx}
-            applyCustomStyling={applyCustomStyling}
-            onToggleCustomStyling={setApplyCustomStyling}
-          />
 
           {quoteRef ? (
             <div className="py-6 space-y-4">
@@ -874,6 +773,121 @@ export function TeamOrderSection({ currency }: TeamOrderSectionProps) {
               </button>
             </form>
           )}
+          </div>
+        </div>
+
+        {/* Below Studio: About Wanaw Sport, Craftsmanship & Production Tiers */}
+        <div
+          id="craftsmanship"
+          className="pt-10 border-t border-black/10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
+        >
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8F1D24]">
+              {t(
+                'ዋናው የስፖርት አልባሳት · Habte Garment & Printing PLC (Est. 2004)',
+                'ዋናው የስፖርት አልባሳት · ሀብቴ ጋርመንት እና ህትመት (ከ1996 ዓ.ም ጀምሮ)',
+              )}
+            </p>
+            <h3
+              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111315] leading-[1.05]"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t(
+                'Built in Africa, Designed to Move the World',
+                'በአፍሪካ ጠቢባን የተሠራ፣ ለዓለም መድረክ የበቃ',
+              )}
+            </h3>
+            <p className="text-[14.5px] text-[#474A52] leading-relaxed">
+              {t(
+                'Founded by Habtesilasse Gebrekristos in Addis Ababa, Wanaw Sport combines local garment craftsmanship, job creation, and locally sourced materials with body-mapping, climate-smart moisture-wicking fabrics—supplying clubs, federations, and academies worldwide.',
+                'በሀብተስላሴ ገብረክርስቶስ በአዲስ አበባ የተመሠረተው ዋናው ስፖርት የአገር ውስጥ የልብስ ስፌት ጥበብን እና ጥሬ ዕቃዎችን ከዘመናዊ ላብ አድራቂ እና ሰውነትን ተስማሚ ጨርቆች ጋር በማጣመር በመላው ዓለም ለሚገኙ ክለቦች፣ ፌዴሬሽኖች እና አካዳሚዎች ያቀርባል።',
+              )}
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 space-y-6">
+            {/* Core Pillars */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pb-6 border-b border-black/10">
+              <div>
+                <h4 className="text-sm font-semibold text-[#111315]">
+                  {t('Full-Garment Digital Sublimation', 'ሙሉ የዲጂታል ሰብሊሜሽን ህትመት')}
+                </h4>
+                <p className="text-xs text-[#555860] mt-1 leading-relaxed">
+                  {t(
+                    'Zero-peel dye-sublimated badges, custom sponsor artwork, and Tibeb patterns infused directly into 160gsm breathable yarn.',
+                    'በ160gsm አየር አስተላላፊ ክር ውስጥ የሚዋሃዱ የማይላጡ አርማዎች፣ የስፖንሰር ዲዛይኖች እና የጥበብ ቅርጾች።',
+                  )}
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-[#111315]">
+                  {t('In-House Cresting & Heat Transfer', 'በፋብሪካ ውስጥ የአርማ እና የሙቀት ህትመት')}
+                </h4>
+                <p className="text-xs text-[#555860] mt-1 leading-relaxed">
+                  {t(
+                    'Upload vector/PNG club crests and sponsor wordmarks to preview chest, hem, and sleeve alignment before factory cutting.',
+                    'ከመመረቱ በፊት የክለብዎን አርማ እና የስፖንሰር ምስል በመጫን በደረት፣ በጠርዝ እና በእጅጌ ላይ ያለውን አቀማመጥ በቀጥታ ይመልከቱ።',
+                  )}
+                </p>
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-[#111315]">
+                  {t('Every Athlete Cut', 'ለሁሉም አትሌቶች የተመጠነ ቅርጽ')}
+                </h4>
+                <p className="text-xs text-[#555860] mt-1 leading-relaxed">
+                  {t(
+                    'Tailored sizing for men, women & youth in V-neck or O-neck, short or full sleeve cuts.',
+                    'ለወንዶች፣ ለሴቶች እና ለወጣቶች በV-አንገት ወይም በO-አንገት፣ አጭር ወይም ሙሉ እጅጌ ይዘጋጃል።',
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {/* Specification Table */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 divide-y divide-black/10 sm:divide-y-0">
+              <div className="py-2.5 flex items-center justify-between text-sm border-b border-black/10">
+                <span className="text-[#555860]">
+                  {t('Minimum Team Order', 'ዝቅተኛ የቡድን ትዕዛዝ')}
+                </span>
+                <span
+                  className="font-semibold tabular-nums text-[#111315]"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  {t('15 Kits', '15 ኪቶች')}
+                </span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between text-sm border-b border-black/10">
+                <span className="text-[#555860]">
+                  {t('Factory Lead Time', 'የማምረቻ ጊዜ')}
+                </span>
+                <span
+                  className="font-semibold tabular-nums text-[#111315]"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  {t('7–12 Business Days', '7–12 የሥራ ቀናት')}
+                </span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between text-sm border-b border-black/10">
+                <span className="text-[#555860]">
+                  {t('Supported Sports', 'የሚደገፉ ስፖርቶች')}
+                </span>
+                <span className="font-semibold text-[#111315]">
+                  {t('Football, Basketball & Athletics', 'እግር ኳስ፣ ቅርጫት ኳስ እና አትሌቲክስ')}
+                </span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between text-sm border-b border-black/10">
+                <span className="text-[#555860]">
+                  {t('Volume Tiers', 'የብዛት ቅናሽ ደረጃዎች')}
+                </span>
+                <span
+                  className="font-semibold tabular-nums text-[#111315]"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  10% (15+) · 15% (30+) · 20% (100+)
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

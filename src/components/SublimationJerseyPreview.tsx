@@ -711,7 +711,7 @@ export function SublimationJerseyPreview({
             'Drag horizontally to rotate the Ethiopian footballer 360 degrees in 3D',
             'ተጫዋቹን በ360 ዲግሪ ለማዞር ወደ ጎን ይጎትቱ',
           )}
-          className={`relative w-full max-w-[390px] aspect-[3/4] select-none touch-none flex items-center justify-center ${
+          className={`relative w-full max-w-[320px] xl:max-w-[355px] aspect-[3/4] max-h-[56vh] lg:max-h-[58vh] select-none touch-none flex items-center justify-center ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
           style={{ perspective: '1100px' }}

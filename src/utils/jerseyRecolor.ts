@@ -233,6 +233,79 @@ function removeSmallComponents(mask: Uint8Array, W: number, H: number, minArea: 
 }
 
 /**
+ * Extract connected components (>= minArea pixels) inside a vertical band along with their bounds.
+ */
+interface MaskComponent {
+  area: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  pixels: Int32Array;
+}
+
+function getComponentsInBand(
+  mask: Uint8Array,
+  W: number,
+  yMin: number,
+  yMax: number,
+  minArea: number,
+  queue: Int32Array,
+  visited: Uint8Array,
+): MaskComponent[] {
+  const comps: MaskComponent[] = [];
+  for (let y = yMin; y <= yMax; y++) {
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const i = row + x;
+      if (!mask[i] || visited[i]) continue;
+      let head = 0;
+      let tail = 0;
+      let minX = x;
+      let maxX = x;
+      let minY = y;
+      let maxY = y;
+      queue[tail++] = i;
+      visited[i] = 1;
+
+      while (head < tail) {
+        const cur = queue[head++];
+        const cx = cur % W;
+        const cy = (cur - cx) / W;
+        if (cx < minX) minX = cx;
+        if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy;
+        if (cy > maxY) maxY = cy;
+
+        if (cx > 0 && mask[cur - 1] && !visited[cur - 1]) {
+          visited[cur - 1] = 1;
+          queue[tail++] = cur - 1;
+        }
+        if (cx < W - 1 && mask[cur + 1] && !visited[cur + 1]) {
+          visited[cur + 1] = 1;
+          queue[tail++] = cur + 1;
+        }
+        if (cy > yMin && mask[cur - W] && !visited[cur - W]) {
+          visited[cur - W] = 1;
+          queue[tail++] = cur - W;
+        }
+        if (cy < yMax && mask[cur + W] && !visited[cur + W]) {
+          visited[cur + W] = 1;
+          queue[tail++] = cur + W;
+        }
+      }
+
+      if (tail >= minArea) {
+        const pixels = new Int32Array(tail);
+        for (let k = 0; k < tail; k++) pixels[k] = queue[k];
+        comps.push({ area: tail, minX, maxX, minY, maxY, pixels });
+      }
+    }
+  }
+  return comps;
+}
+
+/**
  * Crisp 1px anti-aliased edge feather on a clean binary mask (0..255).
  * Produces razor-sharp studio edges with zero blurry halo washout.
  */
@@ -245,10 +318,8 @@ function featherMask(bin: Uint8Array, W: number, H: number): Uint8Array {
       const c = bin[idx];
       const n4 = bin[idx - 1] + bin[idx + 1] + bin[idx - W] + bin[idx + W];
       if (c === 1) {
-        // Interior pixel stays 100% opaque solid 255; outer border eases cleanly
         out[idx] = n4 === 4 ? 255 : n4 === 3 ? 236 : 196;
       } else {
-        // Outside pixel touches max 1px subtle AA fringe only if surrounded on 3+ sides
         out[idx] = n4 >= 3 ? 115 : n4 === 2 ? 28 : 0;
       }
     }
@@ -258,8 +329,12 @@ function featherMask(bin: Uint8Array, W: number, H: number): Uint8Array {
 
 /**
  * One-time high-precision computer-vision segmentation of a studio athlete photo.
- * Uses 4-border seamless backdrop flood-fill, chromaticity separation, skin-vs-gold
- * rejection, morphological despeckling, and small-island removal.
+ * - Seamless 4-border backdrop flood-fill removes warm cream walls & bright studio floors.
+ * - Continuous golden-yellow piping & collar/cuff detection rejects Ethiopian brown skin.
+ * - Gold-proximal shorts island preservation keeps side-profile front shorts split by the arm.
+ * - Zero-gap seam bridge closes anti-aliased cracks between fabric & gold piping.
+ * - Cuff-anchored per-column sock tracking produces solid socks flush to every cleat collar
+ *   without floor-bar artifacts, vertical splits, or bleed onto white boots.
  */
 export function getBaseImageData(url: string, img: HTMLImageElement): CachedBaseImage {
   const cached = BASE_CACHE.get(url);
@@ -280,7 +355,7 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
   const raw = ctx.getImageData(0, 0, W, H);
   const pixels = new Uint8ClampedArray(raw.data);
 
-  // 1. Sample exact seamless studio backdrop RGB row-by-row from left & right margins
+  // 1. Sample row-by-row studio backdrop RGB from left & right margins
   const rawLR = new Float32Array(H);
   const rawLG = new Float32Array(H);
   const rawLB = new Float32Array(H);
@@ -290,8 +365,12 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
   const sampleW = 30;
 
   for (let y = 0; y < H; y++) {
-    let lr = 0, lg = 0, lb = 0;
-    let rr = 0, rg = 0, rb = 0;
+    let lr = 0;
+    let lg = 0;
+    let lb = 0;
+    let rr = 0;
+    let rg = 0;
+    let rb = 0;
     const rowOff = y * W * 4;
     for (let x = 6; x < 6 + sampleW; x++) {
       const li = rowOff + x * 4;
@@ -311,7 +390,6 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     rawRB[y] = rb / sampleW;
   }
 
-  // Smooth backdrop row profiles vertically (removes subtle noise bands)
   const bgLR = new Float32Array(H);
   const bgLG = new Float32Array(H);
   const bgLB = new Float32Array(H);
@@ -322,25 +400,46 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
   for (let y = 0; y < H; y++) {
     const y0 = Math.max(0, y - rSmooth);
     const y1 = Math.min(H - 1, y + rSmooth);
-    let lr = 0, lg = 0, lb = 0, rr = 0, rg = 0, rb = 0;
+    let lr = 0;
+    let lg = 0;
+    let lb = 0;
+    let rr = 0;
+    let rg = 0;
+    let rb = 0;
     const count = y1 - y0 + 1;
     for (let yy = y0; yy <= y1; yy++) {
-      lr += rawLR[yy]; lg += rawLG[yy]; lb += rawLB[yy];
-      rr += rawRR[yy]; rg += rawRG[yy]; rb += rawRB[yy];
+      lr += rawLR[yy];
+      lg += rawLG[yy];
+      lb += rawLB[yy];
+      rr += rawRR[yy];
+      rg += rawRG[yy];
+      rb += rawRB[yy];
     }
-    bgLR[y] = lr / count; bgLG[y] = lg / count; bgLB[y] = lb / count;
-    bgRR[y] = rr / count; bgRG[y] = rg / count; bgRB[y] = rb / count;
+    bgLR[y] = lr / count;
+    bgLG[y] = lg / count;
+    bgLB[y] = lb / count;
+    bgRR[y] = rr / count;
+    bgRG[y] = rg / count;
+    bgRB[y] = rb / count;
   }
 
-  // Precompute luma, saturation, coolness & distBg per pixel
   const srcLuma = new Float32Array(total);
+  const bgWarmAll = new Float32Array(total);
+  const distBgAll = new Float32Array(total);
+  const coolnessAll = new Float32Array(total);
+  const warmthAll = new Float32Array(total);
+  const satAll = new Float32Array(total);
   const isBg = new Uint8Array(total);
   const canBeBg = new Uint8Array(total);
 
   for (let y = 0; y < H; y++) {
     const row = y * W;
-    const bLR = bgLR[y], bLG = bgLG[y], bLB = bgLB[y];
-    const bRR = bgRR[y], bRG = bgRG[y], bRB = bgRB[y];
+    const bLR = bgLR[y];
+    const bLG = bgLG[y];
+    const bLB = bgLB[y];
+    const bRR = bgRR[y];
+    const bRG = bgRG[y];
+    const bRB = bgRB[y];
     for (let x = 0; x < W; x++) {
       const idx = row + x;
       const pi = idx * 4;
@@ -355,29 +454,33 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
       const bgR = bLR + (bRR - bLR) * tx;
       const bgG = bLG + (bRG - bLG) * tx;
       const bgB = bLB + (bRB - bLB) * tx;
+      const bgWarm = bgR - bgB;
+      bgWarmAll[idx] = bgWarm;
 
-      const dr = r - bgR;
-      const dg = g - bgG;
-      const db = b - bgB;
-      const distBg = Math.sqrt(dr * dr + dg * dg + db * db);
-      const coolness = (bgR - bgB) - (r - b); // > +8 means distinctly cooler white than warm cream wall
-
+      const distBg = Math.hypot(r - bgR, g - bgG, b - bgB);
+      const warmth = r - b;
+      const coolness = bgWarm - warmth;
       const maxC = Math.max(r, g, b);
       const minC = Math.min(r, g, b);
       const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
 
-      // Mark pixels eligible for studio wall/floor flood-fill
-      if (luma > 0.64 && sat < 0.22 && distBg < 34 && coolness < 8.5) {
+      distBgAll[idx] = distBg;
+      warmthAll[idx] = warmth;
+      coolnessAll[idx] = coolness;
+      satAll[idx] = sat;
+
+      // Studio wall/floor eligibility engulfs subtle JPEG chroma-noise pockets on cream walls
+      if (luma > 0.64 && sat < 0.21 && distBg < 34 && coolness < 9.5) {
         canBeBg[idx] = 1;
       }
-      // Strict enclosed cream-wall gap killer (e.g. narrow space between hand and shorts)
-      if (luma > 0.72 && distBg < 19 && coolness < 5.5 && r - b >= 10) {
+      // Strict enclosed cream-wall gap killer (space between arm & torso/shorts)
+      if (luma > 0.72 && distBg < 17 && coolness < 6.5 && warmth >= 11) {
         isBg[idx] = 1;
       }
     }
   }
 
-  // 2. Fast BFS flood-fill from all 4 borders removes 100% of cream wall, thigh gap & bright floor!
+  // BFS flood-fill from all 4 borders
   const queue = new Int32Array(total);
   let head = 0;
   let tail = 0;
@@ -396,7 +499,6 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     tryPushBg(y * W);
     tryPushBg(y * W + W - 1);
   }
-
   while (head < tail) {
     const cur = queue[head++];
     const x = cur % W;
@@ -407,15 +509,18 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     if (y < H - 1) tryPushBg(cur + W);
   }
 
-  // 3. Classify Golden-Yellow Trim (strictly rejecting Ethiopian brown skin!)
-  const rawGold = new Uint8Array(total);
+  // 2. Classify Golden-Yellow Trim (collar, cuffs, side stripes, thin piping, sock cuffs)
   const yTop = Math.floor(H * 0.175);
   const yBot = Math.floor(H * 0.883);
   const xPad = Math.floor(W * 0.19);
   const xPadR = W - xPad;
+  const yKitEnd = Math.floor(H * 0.68);
+  const ySockBandStart = Math.floor(H * 0.765);
 
+  const rawGold = new Uint8Array(total);
   for (let y = yTop; y <= yBot; y++) {
     const row = y * W;
+    const inSockBand = y >= ySockBandStart;
     for (let x = xPad; x < xPadR; x++) {
       const idx = row + x;
       if (isBg[idx]) continue;
@@ -426,110 +531,435 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
 
       const warmth = r - b;
       const gbDiff = g - b;
-      if (warmth < 42 || gbDiff < 30 || r < 135) continue;
-
-      // Key separator: Skin has high (r - g) / (r - b) (~0.45..0.68).
-      // Yellow-gold kit trim is much greener/yellower (~0.08..0.41).
-      const redOverGreenRatio = (r - g) / warmth;
-      if (redOverGreenRatio > 0.42) continue;
+      if (warmth < (inSockBand ? 32 : 28) || gbDiff < (inSockBand ? 21 : 19) || r < 118) {
+        continue;
+      }
+      // Skin separator: Ethiopian skin has higher (r - g) / (r - b) (~0.45..0.72)
+      if ((r - g) / warmth > 0.425) continue;
 
       const [hue, sat, luma] = rgbToHslDeg(r, g, b);
-      if (hue >= 28 && hue <= 57 && sat >= 0.28 && luma >= 0.30 && luma <= 0.88) {
+      if (hue >= 26 && hue <= 60 && sat >= 0.21 && luma >= 0.28 && luma <= 0.90) {
         rawGold[idx] = 1;
       }
     }
   }
 
-  // Despeckle gold trim: removes isolated specks and heals JPEG pinhole edges on cuffs/collar
-  let cleanGold = despeckleBinary(rawGold, W, H, 5);
-  cleanGold = despeckleBinary(cleanGold, W, H, 4);
-  cleanGold = removeSmallComponents(cleanGold, W, H, 28);
+  // Light despeckle preserves 2px-wide thin diagonal side piping while dropping isolated noise dots
+  let cleanGold = despeckleBinary(rawGold, W, H, 3);
+  cleanGold = removeSmallComponents(cleanGold, W, H, 16);
 
-  // 4. Classify Pure Cool-White Kit Fabric (jersey + sleeves + shorts + socks)
-  const rawFabric = new Uint8Array(total);
-  const yKitEnd = Math.floor(H * 0.685);
-  const ySockStart = Math.floor(H * 0.775);
-  const ySockEnd = Math.floor(H * 0.884);
-
-  for (let y = yTop; y <= ySockEnd; y++) {
-    const inUpperKit = y <= yKitEnd;
-    const inSockBand = y >= ySockStart && y <= ySockEnd;
-    if (!inUpperKit && !inSockBand) continue;
-
+  // Tight AA healing along genuine yellow-gold trim edges (no pale white halo)
+  const solidGold = new Uint8Array(cleanGold);
+  for (let y = yTop + 1; y < yBot; y++) {
     const row = y * W;
-    const bLR = bgLR[y], bLG = bgLG[y], bLB = bgLB[y];
-    const bRR = bgRR[y], bRG = bgRG[y], bRB = bgRB[y];
-
-    for (let x = xPad; x < xPadR; x++) {
+    for (let x = xPad + 1; x < xPadR - 1; x++) {
       const idx = row + x;
-      if (isBg[idx] || cleanGold[idx]) continue;
-
+      if (cleanGold[idx] || isBg[idx]) continue;
+      if (!(solidGold[idx - 1] || solidGold[idx + 1] || solidGold[idx - W] || solidGold[idx + W])) {
+        continue;
+      }
       const pi = idx * 4;
       const r = pixels[pi];
       const g = pixels[pi + 1];
       const b = pixels[pi + 2];
-      const luma = srcLuma[idx];
-
-      // Strictly reject dark hair, boots, drawstring, and deep brown skin
-      if (luma < 0.48) continue;
-
-      const maxC = Math.max(r, g, b);
-      const minC = Math.min(r, g, b);
-      const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-      if (sat > 0.165) continue;
-
-      const tx = x / (W - 1);
-      const bgR = bLR + (bRR - bLR) * tx;
-      const bgG = bLG + (bRG - bLG) * tx;
-      const bgB = bLB + (bRB - bLB) * tx;
-      const dr = r - bgR;
-      const dg = g - bgG;
-      const db = b - bgB;
-      const distBg = Math.sqrt(dr * dr + dg * dg + db * db);
       const warmth = r - b;
-      const coolness = (bgR - bgB) - warmth;
-
-      // Extra guard against subtle cream floor glow around ankles/socks
-      if (inSockBand) {
-        if (coolness >= 4.0 && distBg >= 10 && warmth <= 15) {
-          rawFabric[idx] = 1;
-        }
-      } else {
-        // Jersey / sleeves / shorts: cool-white vs warm-cream wall OR neutral shaded fabric fold
-        if (
-          (coolness >= 6.5 && warmth <= 16) ||
-          (distBg >= 24 && sat <= 0.105 && warmth <= 11 && luma >= 0.50)
-        ) {
-          rawFabric[idx] = 1;
+      const gbDiff = g - b;
+      if (warmth >= 28 && gbDiff >= 17 && r >= 120 && (r - g) / warmth <= 0.43) {
+        const [hue, sat, luma] = rgbToHslDeg(r, g, b);
+        if (hue >= 24 && hue <= 62 && sat >= 0.20 && luma >= 0.30 && luma <= 0.89) {
+          cleanGold[idx] = 1;
         }
       }
     }
   }
 
-  // Clean noise, close pinholes inside creases, and drop tiny stray islands (< 120 px)
+  // 3. Classify Upper Kit Fabric (jersey + sleeves + shorts)
+  const rawFabric = new Uint8Array(total);
+  for (let y = yTop; y <= yKitEnd; y++) {
+    const row = y * W;
+    for (let x = xPad; x < xPadR; x++) {
+      const idx = row + x;
+      if (isBg[idx] || cleanGold[idx]) continue;
+      const luma = srcLuma[idx];
+      if (luma < 0.49) continue; // rejects hair, drawstring, dark skin, knee shadows
+      const sat = satAll[idx];
+      if (sat > 0.175) continue;
+      const w = warmthAll[idx];
+      const cool = coolnessAll[idx];
+      const distBg = distBgAll[idx];
+
+      // Strictly reject warm cream studio wall pixels (even with JPEG chroma noise)
+      if (w >= 11 && distBg < 19 && cool < 9.5) continue;
+      if (w >= 14 && bgWarmAll[idx] - w < 4.5 && luma > 0.83) continue;
+
+      if (
+        (cool >= 6.5 && w <= 13 && distBg >= 12) ||
+        (cool >= 10.0 && w <= 16) ||
+        (distBg >= 22 && sat <= 0.14 && w <= 18 && luma >= 0.50)
+      ) {
+        rawFabric[idx] = 1;
+      }
+    }
+  }
+
   let cleanFabric = despeckleBinary(rawFabric, W, H, 5);
   cleanFabric = despeckleBinary(cleanFabric, W, H, 4);
-  cleanFabric = removeSmallComponents(cleanFabric, W, H, 120);
+
+  // Smart upper-kit component filter:
+  // - Keep main garment components (>= 1500 px)
+  // - Keep smaller split thigh/shorts islands (>= 200 px) when adjacent to golden shorts stripe
+  //   (restores front shorts on side_short & side_long while killing ALL floating wall specks!)
+  {
+    const visited = new Uint8Array(total);
+    const comps = getComponentsInBand(cleanFabric, W, yTop, yKitEnd, 200, queue, visited);
+    const goldNear = new Uint8Array(total);
+    for (let y = yTop; y <= yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad; x < xPadR; x++) {
+        if (!cleanGold[row + x]) continue;
+        for (let dy = -12; dy <= 12; dy += 4) {
+          const yy = y + dy;
+          if (yy < yTop || yy > yKitEnd) continue;
+          const rr = yy * W;
+          for (let dx = -12; dx <= 12; dx += 4) {
+            const xx = x + dx;
+            if (xx >= xPad && xx < xPadR) goldNear[rr + xx] = 1;
+          }
+        }
+      }
+    }
+    cleanFabric = new Uint8Array(total);
+    for (const comp of comps) {
+      let keep = comp.area >= 1500;
+      if (!keep) {
+        for (let k = 0; k < comp.pixels.length; k++) {
+          if (goldNear[comp.pixels[k]]) {
+            keep = true;
+            break;
+          }
+        }
+      }
+      if (keep) {
+        for (let k = 0; k < comp.pixels.length; k++) {
+          cleanFabric[comp.pixels[k]] = 1;
+        }
+      }
+    }
+  }
+
+  // Tightly heal AA crevices inside garment & right up against gold piping
+  for (let pass = 0; pass < 3; pass++) {
+    const prev = new Uint8Array(cleanFabric);
+    for (let y = yTop + 1; y < yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad + 1; x < xPadR - 1; x++) {
+        const idx = row + x;
+        if (prev[idx] || cleanGold[idx] || isBg[idx]) continue;
+        const luma = srcLuma[idx];
+        if (luma < 0.52) continue;
+        const w = warmthAll[idx];
+        const sat = satAll[idx];
+        if (w > 22 || sat > 0.18) continue;
+        if (w >= 13 && distBgAll[idx] < 19 && coolnessAll[idx] < 8.0) continue;
+
+        const nFab = prev[idx - 1] + prev[idx + 1] + prev[idx - W] + prev[idx + W];
+        const nearGold =
+          cleanGold[idx - 1] || cleanGold[idx + 1] || cleanGold[idx - W] || cleanGold[idx + W];
+        if (
+          nFab >= 2 ||
+          (nFab >= 1 && nearGold) ||
+          (nFab >= 1 && distBgAll[idx] >= 20 && (coolnessAll[idx] >= 5.0 || luma < 0.78))
+        ) {
+          cleanFabric[idx] = 1;
+        }
+      }
+    }
+  }
+
+  // Zero-gap seam bridge: closes every 1px anti-aliased white crack between fabric & gold piping
+  for (let pass = 0; pass < 2; pass++) {
+    const prevFab = new Uint8Array(cleanFabric);
+    const prevGold = new Uint8Array(cleanGold);
+    for (let y = yTop + 1; y < yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad + 1; x < xPadR - 1; x++) {
+        const idx = row + x;
+        if (prevFab[idx] || prevGold[idx]) continue;
+        const nearGold =
+          prevGold[idx - 1] || prevGold[idx + 1] || prevGold[idx - W] || prevGold[idx + W];
+        const nearFab =
+          prevFab[idx - 1] || prevFab[idx + 1] || prevFab[idx - W] || prevFab[idx + W];
+        if (!nearGold) continue;
+        if (!nearFab && isBg[idx]) continue;
+        const luma = srcLuma[idx];
+        if (luma < 0.48) continue;
+        const pi = idx * 4;
+        const r = pixels[pi];
+        const g = pixels[pi + 1];
+        const b = pixels[pi + 2];
+        const w = r - b;
+        const gb = g - b;
+        // Skip brown arm/hand skin touching gold sleeve cuffs
+        if (w > 24 && (r - g) / w > 0.44) continue;
+        if (gb >= 14 && w >= 24) {
+          cleanGold[idx] = 1;
+        } else if (nearFab && w <= 26 && luma >= 0.50) {
+          cleanFabric[idx] = 1;
+        }
+      }
+    }
+  }
+
+  // Fill tiny enclosed neutral pinholes inside upper kit
+  {
+    const fabOrGold = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
+      if (cleanFabric[i] || cleanGold[i]) fabOrGold[i] = 1;
+    }
+    const ext = new Uint8Array(total);
+    let eHead = 0;
+    let eTail = 0;
+    const pushExt = (idx: number) => {
+      if (!ext[idx] && !fabOrGold[idx]) {
+        ext[idx] = 1;
+        queue[eTail++] = idx;
+      }
+    };
+    for (let x = 0; x < W; x++) {
+      pushExt(x);
+      pushExt(yKitEnd * W + x);
+    }
+    for (let y = 0; y <= yKitEnd; y++) {
+      pushExt(y * W);
+      pushExt(y * W + W - 1);
+    }
+    while (eHead < eTail) {
+      const cur = queue[eHead++];
+      const x = cur % W;
+      const y = (cur - x) / W;
+      if (x > 0) pushExt(cur - 1);
+      if (x < W - 1) pushExt(cur + 1);
+      if (y > 0) pushExt(cur - W);
+      if (y < yKitEnd) pushExt(cur + W);
+    }
+    for (let y = yTop; y <= yKitEnd; y++) {
+      const row = y * W;
+      for (let x = xPad; x < xPadR; x++) {
+        const idx = row + x;
+        if (!ext[idx] && !cleanGold[idx] && !cleanFabric[idx]) {
+          if (srcLuma[idx] >= 0.50 && warmthAll[idx] <= 22 && satAll[idx] <= 0.18) {
+            cleanFabric[idx] = 1;
+          }
+        }
+      }
+    }
+  }
+
+  // 4. Cuff-anchored sock segmentation — ignores isBg on the bright lit half of white socks
+  //    and tracks downward per column flush to every shoe collar & white-cleat lace edge.
+  const cuffEndY = Math.floor(H * 0.845);
+  const sockBandGold = new Uint8Array(total);
+  for (let y = ySockBandStart; y <= cuffEndY; y++) {
+    const row = y * W;
+    for (let x = xPad; x < xPadR; x++) {
+      const idx = row + x;
+      if (cleanGold[idx]) {
+        sockBandGold[idx] = 1;
+        continue;
+      }
+      const pi = idx * 4;
+      const r = pixels[pi];
+      const g = pixels[pi + 1];
+      const b = pixels[pi + 2];
+      const w = r - b;
+      const gb = g - b;
+      // Permissive ratio catches shaded back-view gold cuffs cleanly while rejecting brown calves
+      if (w >= 38 && gb >= 18 && r >= 126 && (r - g) / w <= 0.58) {
+        const [hue, sat, luma] = rgbToHslDeg(r, g, b);
+        if (hue >= 22 && hue <= 60 && sat >= 0.19 && luma >= 0.45 && luma <= 0.90) {
+          sockBandGold[idx] = 1;
+        }
+      }
+    }
+  }
+
+  const cleanSockCuffs = removeSmallComponents(
+    despeckleBinary(sockBandGold, W, H, 4),
+    W,
+    H,
+    45,
+  );
+  const cuffVisited = new Uint8Array(total);
+  const cuffComps = getComponentsInBand(
+    cleanSockCuffs,
+    W,
+    ySockBandStart,
+    cuffEndY,
+    45,
+    queue,
+    cuffVisited,
+  );
+
+  const sockFloorY = Math.floor(H * 0.922);
+  for (const cuff of cuffComps) {
+    const cw = cuff.maxX - cuff.minX + 1;
+    const ch = cuff.maxY - cuff.minY + 1;
+    if (cw < 16 || cw > 75 || ch > 32) continue;
+
+    for (let k = 0; k < cuff.pixels.length; k++) {
+      cleanGold[cuff.pixels[k]] = 1;
+    }
+
+    const colBot = new Int32Array(cw).fill(-1);
+    for (let k = 0; k < cuff.pixels.length; k++) {
+      const p = cuff.pixels[k];
+      const px = p % W;
+      const py = (p - px) / W;
+      const ci = px - cuff.minX;
+      if (py > colBot[ci]) colBot[ci] = py;
+    }
+
+    const padX = 1;
+    const envMinX = Math.max(xPad, cuff.minX - padX);
+    const envMaxX = Math.min(xPadR - 1, cuff.maxX + padX);
+    const envW = envMaxX - envMinX + 1;
+    const colHitBoot = new Uint8Array(envW);
+
+    let curL = cuff.minX;
+    let curR = cuff.maxX;
+
+    for (let y = cuff.minY + 4; y <= sockFloorY; y++) {
+      const row = y * W;
+      const fLx = Math.max(8, cuff.minX - 18);
+      const fRx = Math.min(W - 9, cuff.maxX + 18);
+      const fLi = (row + fLx) * 4;
+      const fRi = (row + fRx) * 4;
+      const floorR = (pixels[fLi] + pixels[fRi]) * 0.5;
+      const floorG = (pixels[fLi + 1] + pixels[fRi + 1]) * 0.5;
+      const floorB = (pixels[fLi + 2] + pixels[fRi + 2]) * 0.5;
+      const floorWarm = floorR - floorB;
+      const floorLuma = (0.299 * floorR + 0.587 * floorG + 0.114 * floorB) / 255;
+
+      const isSockPixel = (x: number) => {
+        const idx = row + x;
+        if (cleanGold[idx]) return false;
+        const luma = srcLuma[idx];
+        if (luma < 0.50) return false;
+        const pi = idx * 4;
+        const r = pixels[pi];
+        const g = pixels[pi + 1];
+        const w = warmthAll[idx];
+        if (w > 18 && (r - g) / w > 0.36) return false;
+        if (satAll[idx] > 0.19) return false;
+        return true;
+      };
+
+      const isFlatFloor = (x: number) => {
+        const idx = row + x;
+        const pi = idx * 4;
+        const r = pixels[pi];
+        const g = pixels[pi + 1];
+        const b = pixels[pi + 2];
+        const luma = srcLuma[idx];
+        const w = r - b;
+        const dFloor = Math.hypot(r - floorR, g - floorG, b - floorB);
+        return (
+          dFloor < 9.5 &&
+          floorWarm - w < 4.5 &&
+          luma <= floorLuma + 0.015 &&
+          luma >= floorLuma - 0.03
+        );
+      };
+
+      if (y > cuff.maxY + 26) {
+        for (let x = envMinX; x <= envMaxX; x++) {
+          const ci = x - envMinX;
+          if (!colHitBoot[ci] && srcLuma[row + x] < 0.48) {
+            colHitBoot[ci] = 1;
+          }
+        }
+      }
+
+      let activeCols = 0;
+      for (let x = curL; x <= curR; x++) {
+        if (!colHitBoot[x - envMinX]) activeCols++;
+      }
+      if (y > cuff.maxY + 32 && activeCols < Math.max(4, cw * 0.18)) break;
+
+      const rowMinX = Math.max(cuff.minX, curL - 1);
+      const rowMaxX = Math.min(cuff.maxX, curR + 1);
+
+      let newL = -1;
+      let newR = -1;
+      for (let x = rowMinX; x <= rowMaxX; x++) {
+        const idx = row + x;
+        if (cleanGold[idx]) continue;
+        const ciC = Math.max(0, Math.min(cw - 1, x - cuff.minX));
+        if (colBot[ciC] >= 0 && y <= colBot[ciC]) continue;
+        if (colHitBoot[x - envMinX]) continue;
+        if (isSockPixel(x) && !isFlatFloor(x)) {
+          newL = x;
+          break;
+        }
+      }
+      for (let x = rowMaxX; x >= rowMinX; x--) {
+        const idx = row + x;
+        if (cleanGold[idx]) continue;
+        const ciC = Math.max(0, Math.min(cw - 1, x - cuff.minX));
+        if (colBot[ciC] >= 0 && y <= colBot[ciC]) continue;
+        if (colHitBoot[x - envMinX]) continue;
+        if (isSockPixel(x) && !isFlatFloor(x)) {
+          newR = x;
+          break;
+        }
+      }
+
+      if (newL === -1 || newR === -1 || newR - newL < 6) continue;
+
+      if (y <= cuff.maxY + 2) {
+        newL = Math.min(newL, cuff.minX + 1);
+        newR = Math.max(newR, cuff.maxX - 1);
+      }
+
+      for (let x = newL; x <= newR; x++) {
+        const idx = row + x;
+        const ci = x - envMinX;
+        const ciC = Math.max(0, Math.min(cw - 1, x - cuff.minX));
+        if (colBot[ciC] >= 0 && y <= colBot[ciC]) continue;
+        if (colHitBoot[ci]) continue;
+        if (isSockPixel(x)) {
+          cleanFabric[idx] = 1;
+        }
+      }
+
+      if (y > cuff.maxY + 6) {
+        const width = newR - newL + 1;
+        if (width >= cw * 0.65) {
+          curL = newL;
+          curR = newR;
+        }
+      }
+    }
+  }
 
   // Guarantee zero overlap: gold trim always wins cleanly over fabric
   for (let i = 0; i < total; i++) {
     if (cleanGold[i]) cleanFabric[i] = 0;
   }
 
-  // 5. Measure actual 80th-percentile white fabric luma & median gold trim luma
+  // 5. Measure actual 78th-percentile white fabric luma & median gold trim luma
   //    so EVERY angle has identical, punchy, true-to-swatch vibrant color brightness!
   const whiteHist = new Uint32Array(256);
   const goldHist = new Uint32Array(256);
   let whiteCount = 0;
   let goldCount = 0;
 
-  // Measure jersey torso bounds automatically for accurate centered sublimation patterns
   const jYStart = Math.floor(H * 0.21);
   const jYEnd = Math.floor(H * 0.45);
   let jXMin = W;
   let jXMax = 0;
 
-  for (let y = yTop; y <= ySockEnd; y++) {
+  for (let y = yTop; y <= sockFloorY; y++) {
     const row = y * W;
     const trackTorso = y >= jYStart && y <= jYEnd;
     for (let x = xPad; x < xPadR; x++) {
@@ -550,7 +980,12 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     }
   }
 
-  const pickPercentile = (hist: Uint32Array, count: number, pct: number, fallback: number): number => {
+  const pickPercentile = (
+    hist: Uint32Array,
+    count: number,
+    pct: number,
+    fallback: number,
+  ): number => {
     if (count < 20) return fallback;
     const target = Math.floor(count * pct);
     let acc = 0;
@@ -561,8 +996,14 @@ export function getBaseImageData(url: string, img: HTMLImageElement): CachedBase
     return fallback;
   };
 
-  const medianWhiteLuma = Math.max(0.76, Math.min(0.95, pickPercentile(whiteHist, whiteCount, 0.78, 0.89)));
-  const medianGoldLuma = Math.max(0.52, Math.min(0.80, pickPercentile(goldHist, goldCount, 0.62, 0.68)));
+  const medianWhiteLuma = Math.max(
+    0.76,
+    Math.min(0.95, pickPercentile(whiteHist, whiteCount, 0.78, 0.89)),
+  );
+  const medianGoldLuma = Math.max(
+    0.52,
+    Math.min(0.80, pickPercentile(goldHist, goldCount, 0.62, 0.68)),
+  );
 
   if (jXMax <= jXMin) {
     jXMin = Math.floor(W * 0.34);
